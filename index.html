@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fayçal Ibghachene Souki · CV</title>
+<meta name="description" content="Fayçal Ibghachene Souki: desarrollador de software e IA en Murcia. Agentes de IA, integraciones con ERP, cloud y ciberseguridad defensiva.">
+<meta name="author" content="Fayçal Ibghachene Souki">
+<meta property="og:title" content="Fayçal Ibghachene Souki · CV">
+<meta property="og:description" content="Desarrollador de software e IA. CV interactivo en forma de terminal.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://thothalpha.github.io/cv/">
+<meta name="theme-color" content="#0b0f0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='16' fill='%233ee67a'%3E%3E_%3C/text%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "GeistMono"; src: url("fonts/GeistMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "GeistMono"; src: url("fonts/GeistMono-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "GeistMono"; src: url("fonts/GeistMono-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+:root {
+  --bg: #0b0f0c; --panel: #090d0a; --bar: #0e1510;
+  --green: #3ee67a; --green-dim: #1f6b3d; --line: #173d26;
+  --text: #cfdfd3; --bright: #f1f7f2; --muted: #7d9886; --amber: #f5b942; --red: #ff6b6b;
+  --mono: "GeistMono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 15px; line-height: 1.55; }
+body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; }
+a { color: var(--green); text-decoration: none; border-bottom: 1px dashed var(--green-dim); }
+a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--green); outline: none; }
+.window { width: 100%; max-width: 900px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0,0,0,.6), 0 0 80px rgba(62,230,122,.05); }
+.bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--bar); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.bar .title { margin-left: 8px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#term { height: min(72vh, 680px); overflow-y: auto; padding: 18px 20px 12px; scroll-behavior: smooth; }
+#term::-webkit-scrollbar { width: 8px; } #term::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+.line { white-space: pre-wrap; word-break: break-word; }
+.prompt { color: var(--green); }
+.path { color: #6fb7ff; }
+.cmd { color: var(--bright); }
+.muted { color: var(--muted); }
+.ok { color: var(--green); }
+.warn { color: var(--amber); }
+.err { color: var(--red); }
+.bright { color: var(--bright); font-weight: 600; }
+.h { color: var(--green); font-weight: 600; }
+.h::before { content: "## "; color: var(--green-dim); }
+.item { padding-left: 1.4em; text-indent: -1.4em; }
+.item::before { content: "▸ "; color: var(--green); }
+.tag { display: inline-block; border: 1px solid var(--line); background: #0d1610; color: #a9e8bf; border-radius: 4px; padding: 0 7px; margin: 2px 4px 2px 0; font-size: 13px; }
+.when { color: var(--amber); }
+.block { margin: 4px 0 12px; }
+.me { display: flex; align-items: center; gap: 16px; }
+.me img { width: 96px; height: 96px; border-radius: 8px; border: 1px solid var(--green-dim); object-fit: cover; flex: none; }
+.ascii { color: var(--green); line-height: 1.12; font-size: 12px; white-space: pre; overflow: hidden; }
+.inputline { display: flex; align-items: baseline; gap: 0; }
+#cmdin { flex: 1; background: transparent; border: none; color: var(--bright); font: inherit; outline: none; caret-color: var(--green); padding: 0; margin-left: .6em; min-width: 0; }
+.chips { width: 100%; max-width: 900px; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chips button { font: inherit; font-size: 13px; color: var(--green); background: #0d1610; border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.chips button:hover, .chips button:focus-visible { border-color: var(--green); color: var(--bright); outline: none; }
+.foot { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) { html, body { font-size: 13.5px; } #term { height: 68vh; padding: 14px; } .ascii { font-size: 7.5px; } }
+@media (prefers-reduced-motion: reduce) { #term { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main class="window" aria-label="CV interactivo en forma de terminal">
+  <div class="bar" aria-hidden="true">
+    <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+    <span class="title">faycal@thothalpha: ~/cv</span>
+  </div>
+  <div id="term" role="log" aria-live="polite" aria-label="Salida del terminal"></div>
+  <form id="form" class="sr-only-label" style="padding:0 20px 18px" autocomplete="off">
+    <label for="cmdin" class="sr-only">Escribe un comando</label>
+    <div class="inputline"><span class="prompt">faycal@thothalpha</span><span class="muted">:</span><span class="path">~/cv</span><span class="muted">$</span><input id="cmdin" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"></div>
+  </form>
+</main>
+<nav class="chips" aria-label="Comandos rápidos">
+  <button data-cmd="help">help</button><button data-cmd="whoami">whoami</button><button data-cmd="experiencia">experiencia</button><button data-cmd="proyectos">proyectos</button><button data-cmd="skills">skills</button><button data-cmd="formacion">formacion</button><button data-cmd="contacto">contacto</button><button data-cmd="clear">clear</button>
+</nav>
+<p class="foot" id="hint">Escribe un comando o pulsa uno de los botones. Tab autocompleta, ↑ ↓ recorren el historial.</p>
+
+<noscript>
+  <div style="max-width:900px;margin:20px auto;color:#cfdfd3;font-family:monospace">
+    <h1>Fayçal Ibghachene Souki</h1>
+    <p>Desarrollador de software e IA en Murcia. Este CV es interactivo y necesita JavaScript. Puedes contactarme en <a href="https://www.linkedin.com/in/fay%C3%A7al-i-3a4752200/">LinkedIn</a>.</p>
+  </div>
+</noscript>
+
+<script>
+(() => {
+  "use strict";
+  const term = document.getElementById("term");
+  const input = document.getElementById("cmdin");
+  const form = document.getElementById("form");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PROMPT = '<span class="prompt">faycal@thothalpha</span><span class="muted">:</span><span class="path">~/cv</span><span class="muted">$</span> ';
+  const user = "dragocapital", domain = "protonmail.com";
+  const email = () => user + "@" + domain;
+  const LINKEDIN = "https://www.linkedin.com/in/fay%C3%A7al-i-3a4752200/";
+  const GITHUB = "https://github.com/Thothalpha";
+  const tags = list => list.map(t => '<span class="tag">' + t + '</span>').join("");
+  const items = list => list.map(t => '<div class="item">' + t + '</div>').join("");
+
+  const ASCII = [
+"  ███████╗ █████╗ ██╗   ██╗ ██████╗ █████╗ ██╗",
+"  ██╔════╝██╔══██╗╚██╗ ██╔╝██╔════╝██╔══██╗██║",
+"  █████╗  ███████║ ╚████╔╝ ██║     ███████║██║",
+"  ██╔══╝  ██╔══██║  ╚██╔╝  ██║     ██╔══██║██║",
+"  ██║     ██║  ██║   ██║   ╚██████╗██║  ██║███████╗",
+"  ╚═╝     ╚═╝  ╚═╝   ╚═╝    ╚═════╝╚═╝  ╚═╝╚══════╝"].join("\n");
+
+  const C = {
+    help: {
+      desc: "lista de comandos",
+      run: () => '<div class="block">' +
+        '<div class="h">comandos disponibles</div>' +
+        [["whoami","quién soy"],["experiencia","experiencia profesional"],["proyectos","proyectos técnicos propios"],["skills","competencias técnicas"],["formacion","certificados y formación"],["idiomas","idiomas"],["contacto","cómo hablar conmigo"],["ls","lista los archivos del CV"],["cat &lt;archivo&gt;","muestra un archivo (prueba: cat about.txt)"],["clear","limpia la pantalla"]]
+          .map(([c,d]) => '<div><span class="ok">' + c.padEnd(16," ") + '</span><span class="muted">' + d + '</span></div>').join("") +
+        '<div class="muted" style="margin-top:6px">Hay algún comando más escondido. Un buen white hat sabe buscar.</div></div>'
+    },
+    whoami: {
+      desc: "quién soy",
+      run: () => '<div class="block"><div class="me"><img src="foto.jpg" alt="Foto de Fayçal Ibghachene Souki" width="96" height="96"><div><div class="bright">Fayçal Ibghachene Souki</div>' +
+        '<div class="ok">Desarrollador de software e IA · VOTUM LABS · Murcia, España</div></div></div><br>' +
+        '<div>Desarrollo software e inteligencia artificial aplicada: entiendo el problema con el equipo, programo la solución, la despliego en la nube y la mantengo en producción.</div><br>' +
+        '<div>Empecé a programar por mi cuenta en 2020 y me formé con certificados de profesionalidad de nivel 3 en programación y sistemas. Trabajo a diario con IA: Claude Code, agentes y multiagentes, modelos locales y generación de contenido.</div><br>' +
+        '<div class="muted">Mi forma de trabajar: pruebo en solo lectura antes de tocar datos reales, prefiero lo sencillo de mantener y tengo en cuenta la protección de datos desde el principio. Objetivo: seguridad ética (white hat).</div></div>'
+    },
+    experiencia: {
+      desc: "experiencia profesional",
+      run: () => '<div class="block">' +
+        '<div class="h">experiencia profesional</div>' +
+        '<div class="bright">Desarrollador de software e IA <span class="when">· ago. 2026 – actualidad</span></div><div class="ok">VOTUM LABS · Murcia</div>' +
+        items([
+          "Asistentes conversacionales con IA para las marcas de la compañía: API en FastAPI, motor de recomendación propio e informes PDF personalizados.",
+          "Despliegue seguro en AWS EC2: Nginx, systemd, fail2ban con filtros propios, SSH endurecido y copias de seguridad automáticas.",
+          "Panel de inventario con IA sobre Odoo y Holded: previsión de demanda, punto de pedido, clasificación ABC/XYZ y alertas (<a href=\"https://github.com/Thothalpha/panel-inventario-app\" target=\"_blank\" rel=\"noopener\">código abierto</a>).",
+          "CRM para el equipo comercial, con doble factor de autenticación y paneles por rol.",
+          "Localizadores de puntos de venta con buscador por código postal y geolocalización gratuita.",
+          "Integraciones por API entre ERP y marketplaces, y terminal de fichaje NFC con ESP32 conectado a Odoo.",
+          "Desarrollo de aplicaciones móviles y webs corporativas."
+        ]) + '<br>' +
+        '<div class="bright">Ingeniero de software e integraciones IA (prácticas) <span class="when">· may. – jun. 2026</span></div><div class="ok">VOTUM LABS · Murcia</div>' +
+        items([
+          "Agente de IA en AWS que extrae datos de Odoo (XML-RPC y JSON-RPC) y calcula KPIs de negocio.",
+          "Skills propias para un agente de IA con consultas por Telegram en lenguaje natural.",
+          "Aplicaciones de escritorio en C# y .NET conectadas a Odoo, Holded y Mirakl."
+        ]) + '<br>' +
+        '<div class="bright">Técnico instalador de telecomunicaciones (FTTH) <span class="when">· jun. – jul. 2023</span></div><div class="ok">Avanza Fibra · Murcia</div>' +
+        items(["Instalación de fibra óptica en un proyecto hospitalario."]) + '<br>' +
+        '<div class="bright">Hostelería, transporte y otros empleos <span class="when">· 2015 – 2026</span></div>' +
+        items(["Camarero y encargado de caja en La Manga (veranos), transporte y reparto, y construcción."]) + '</div>'
+    },
+    proyectos: {
+      desc: "proyectos propios",
+      run: () => '<div class="block"><div class="h">proyectos técnicos propios</div>' + items([
+        "<b>Agentes de IA autoalojados y modelos locales.</b> Hermes Agent en AWS, Docker con Ollama y escritorio, por Telegram. Modelos abiertos (DeepSeek, Qwen, Gemma) para no enviar datos a terceros.",
+        "<b>Laboratorio Linux y ciberseguridad defensiva.</b> Ubuntu, Debian, Fedora, Arch, Kali y Parrot en máquinas virtuales. Retos de OverTheWire, fail2ban, nginx y auditoría de mi propia red con Nmap.",
+        "<b>Form D Radar.</b> Ranking de startups con datos públicos de la SEC, enriquecido con Wikidata, noticias y Hacker News, y sección España verificada con el BORME. Python sin dependencias.",
+        "<b>Agente de IA para despachos profesionales.</b> Lee facturas, tickets y emails; el código verifica IVA y NIF antes de dar el dato por bueno. La IA propone y el código comprueba.",
+        "<b>Terminal de fichaje NFC.</b> ESP32, lector RC522, reloj RTC y cola offline en microSD. Llavero diseñado en 3D.",
+        "<b>Desarrollo web por encargo.</b> Webs y landings de captación para negocios locales."
+      ]) + '</div>'
+    },
+    skills: {
+      desc: "competencias técnicas",
+      run: () => '<div class="block"><div class="h">competencias técnicas</div>' +
+        '<div class="muted"># IA y agentes</div>' + tags(["Claude","Claude Code","Skills y subagentes","ChatGPT","Gemini","DeepSeek","Ingeniería de prompts","Sistemas multiagente","Hermes Agent","OpenRouter","n8n","Ollama","LM Studio","IA generativa"]) +
+        '<div class="muted"># Lenguajes</div>' + tags(["Python","FastAPI","C# / .NET","PHP / Laravel","SQL","PL/SQL","JavaScript","HTML / CSS","Tailwind CSS","Flutter / Dart","Bash"]) +
+        '<div class="muted"># Cloud y sistemas</div>' + tags(["AWS EC2","Linux","Docker","Nginx","systemd","Git / GitHub","GitHub Actions","Vercel","Netlify","Supabase"]) +
+        '<div class="muted"># Integraciones</div>' + tags(["Odoo","Holded","Mirakl","APIs REST","WordPress"]) +
+        '<div class="muted"># Seguridad</div>' + tags(["RGPD desde el diseño","fail2ban","SSH endurecido","Nmap","OverTheWire"]) +
+        '<div class="muted"># Hardware</div>' + tags(["ESP32","RFID / NFC","Fibra FTTH","CCTV","Microsoldadura","Impresión 3D"]) + '</div>'
+    },
+    formacion: {
+      desc: "certificados y formación",
+      run: () => '<div class="block"><div class="h">certificados de profesionalidad</div>' + items([
+        "<span class=\"bright\">IFCD0111</span> · Nivel 3 · Programación en lenguajes estructurados",
+        "<span class=\"bright\">IFCT0609</span> · Nivel 3 · Programación de sistemas informáticos · 2024",
+        "<span class=\"bright\">IFCT0210</span> · Nivel 2 · Operación de sistemas informáticos · 2022",
+        "<span class=\"bright\">ELES0109</span> · Nivel 2 · Megafonía, sonorización y CCTV · 2021"
+      ]) + '<br><div class="h">formación</div>' + items([
+        "1.º de Bachillerato de Ciencias y Tecnología · 2016",
+        "Educación Secundaria Obligatoria · 2012",
+        "Aprendizaje autodidacta desde 2020: desarrollo, Linux, cloud e IA"
+      ]) + '</div>'
+    },
+    idiomas: {
+      desc: "idiomas",
+      run: () => '<div class="block"><div class="h">idiomas</div>' + items(["Español · nativo","Árabe · nativo","Inglés · básico-intermedio","Francés · básico-intermedio"]) + '</div>'
+    },
+    contacto: {
+      desc: "contacto",
+      run: () => '<div class="block"><div class="h">contacto</div>' +
+        '<div><span class="muted">email    </span><a href="mailto:' + email() + '">' + email() + '</a></div>' +
+        '<div><span class="muted">linkedin </span><a href="' + LINKEDIN + '" target="_blank" rel="noopener">linkedin.com/in/fayçal-i-3a4752200</a></div>' +
+        '<div><span class="muted">github   </span><a href="' + GITHUB + '" target="_blank" rel="noopener">github.com/Thothalpha</a></div>' +
+        '<div><span class="muted">ubicación</span> Murcia, España</div></div>'
+    },
+    ls: { desc: "archivos", run: () => '<div><span class="path">proyectos/</span>  about.txt  skills.json  contacto.vcf  <span class="muted">.secreto</span></div>' },
+    clear: { desc: "limpia", run: () => { term.innerHTML = ""; return null; } },
+  };
+  const FILES = {
+    "about.txt": () => C.whoami.run(),
+    "skills.json": () => '<div class="line">' + JSON.stringify({ia:["Claude Code","agentes","multiagente","modelos locales"],backend:["Python","FastAPI","C#/.NET","PHP"],cloud:["AWS","Docker","Nginx","Linux"],erp:["Odoo","Holded"],seguridad:["RGPD","fail2ban","SSH"]}, null, 2).replace(/</g,"&lt;") + '</div>',
+    "contacto.vcf": () => C.contacto.run(),
+    ".secreto": () => '<div class="ok">Si has llegado hasta aquí, hablamos el mismo idioma.</div><div>Escríbeme: <a href="mailto:' + email() + '">' + email() + '</a></div>',
+  };
+  const HIDDEN = {
+    sudo: () => '<div class="err">[sudo] permiso denegado.</div><div class="muted">Este sistema es white hat: aquí no se escala privilegios sin autorización. ;)</div>',
+    hack: () => '<div class="warn">Iniciando ataque…</div><div class="muted">Es broma. Solo pruebo sistemas propios o con permiso por escrito.</div>',
+    exit: () => '<div class="muted">No hay salida: mejor escribe <span class="ok">contacto</span>.</div>',
+    date: () => '<div>' + new Date().toLocaleString("es-ES") + '</div>',
+    pwd: () => '<div>/home/faycal/cv</div>',
+    "rm -rf /": () => '<div class="err">Buen intento.</div>',
+    neofetch: () => '<div class="ascii">' + ASCII + '</div><div><span class="ok">os</span>      Ubuntu (principal)</div><div><span class="ok">rol</span>     Desarrollador de software e IA</div><div><span class="ok">shell</span>   bash</div><div><span class="ok">editor</span>  Claude Code + VS Code</div><div><span class="ok">uptime</span>  programando desde 2020</div>',
+  };
+  const ALL = Object.keys(C).concat(["cat about.txt","cat skills.json","cat contacto.vcf"]);
+
+  const history = []; let hIdx = 0;
+
+  function echo(cmd) {
+    const d = document.createElement("div");
+    d.className = "line";
+    d.innerHTML = PROMPT + '<span class="cmd"></span>';
+    d.querySelector(".cmd").textContent = cmd;
+    term.appendChild(d);
+  }
+  function out(html) {
+    if (html == null) return;
+    const d = document.createElement("div");
+    d.innerHTML = html;
+    term.appendChild(d);
+    if (!reduced) { d.animate([{opacity:0, transform:"translateY(3px)"},{opacity:1, transform:"none"}], {duration:180, easing:"ease-out"}); }
+    term.scrollTop = term.scrollHeight;
+  }
+  function run(raw) {
+    const cmd = raw.trim();
+    echo(cmd);
+    if (!cmd) return;
+    history.push(cmd); hIdx = history.length;
+    const low = cmd.toLowerCase();
+    if (low.startsWith("cat ")) {
+      const f = cmd.slice(4).trim();
+      out(FILES[f] ? FILES[f]() : '<div class="err">cat: ' + f.replace(/</g,"&lt;") + ': no existe el archivo</div>');
+    } else if (C[low]) { out(C[low].run()); }
+    else if (HIDDEN[low]) { out(HIDDEN[low]()); }
+    else if (low.startsWith("sudo ")) { out(HIDDEN.sudo()); }
+    else if (low === "cd proyectos" || low === "ls proyectos") { out(C.proyectos.run()); }
+    else { out('<div class="err">' + cmd.replace(/</g,"&lt;") + ': comando no encontrado.</div><div class="muted">Escribe <span class="ok">help</span> para ver los comandos.</div>'); }
+    term.scrollTop = term.scrollHeight;
+  }
+
+  form.addEventListener("submit", e => { e.preventDefault(); const v = input.value; input.value = ""; run(v); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp") { if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } e.preventDefault(); }
+    else if (e.key === "ArrowDown") { if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; } else { hIdx = history.length; input.value = ""; } e.preventDefault(); }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      const v = input.value.toLowerCase();
+      if (!v) return;
+      const m = ALL.filter(c => c.startsWith(v));
+      if (m.length === 1) input.value = m[0];
+      else if (m.length > 1) { echo(input.value); out('<div class="muted">' + m.join("   ") + '</div>'); }
+    } else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); term.innerHTML = ""; }
+  });
+  document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { run(b.dataset.cmd); input.focus({preventScroll:true}); }));
+  term.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({preventScroll:true}); });
+
+  // Arranque
+  const boot = [
+    '<div class="ascii" aria-hidden="true">' + ASCII + '</div>',
+    '<div class="muted">CV interactivo · v1.0 · escrito a mano, sin frameworks</div>',
+    '<div class="ok">[ ok ] cargando perfil…</div>',
+    '<div class="ok">[ ok ] comprobando integridad: white hat</div><br>'
+  ];
+  let i = 0;
+  (function next() {
+    if (i < boot.length) { out(boot[i++]); setTimeout(next, reduced ? 0 : 220); }
+    else { run("whoami"); out('<div class="muted">Escribe <span class="ok">help</span> para ver los comandos.</div><br>'); if (window.matchMedia("(hover: hover)").matches) input.focus({preventScroll:true}); }
+  })();
+})();
+</script>
+</body>
+</html>
