@@ -1,0 +1,408 @@
+(() => {
+  "use strict";
+  const term = document.getElementById("term");
+  const input = document.getElementById("cmdin");
+  const form = document.getElementById("form");
+  const promptPath = document.getElementById("ppath");
+  const titleBar = document.getElementById("wtitle");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const USER = "faycal", HOST = "thothalpha", HOME = "/home/faycal";
+  const mailUser = "dragocapital", mailDomain = "protonmail.com";
+  const email = () => mailUser + "@" + mailDomain;
+  const LINKEDIN = "https://www.linkedin.com/in/fay%C3%A7al-i-3a4752200/";
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tags = list => list.map(t => '<span class="tag">' + t + '</span>').join("");
+  const items = list => list.map(t => '<div class="item">' + t + '</div>').join("");
+  const job = (role, when, org) => '<div class="bright">' + role + ' <span class="when">· ' + when + '</span></div>' + (org ? '<div class="ok">' + org + '</div>' : "");
+
+  const ASCII = [
+"  ███████╗ █████╗ ██╗   ██╗ ██████╗ █████╗ ██╗",
+"  ██╔════╝██╔══██╗╚██╗ ██╔╝██╔════╝██╔══██╗██║",
+"  █████╗  ███████║ ╚████╔╝ ██║     ███████║██║",
+"  ██╔══╝  ██╔══██║  ╚██╔╝  ██║     ██╔══██║██║",
+"  ██║     ██║  ██║   ██║   ╚██████╗██║  ██║███████╗",
+"  ╚═╝     ╚═╝  ╚═╝   ╚═╝    ╚═════╝╚═╝  ╚═╝╚══════╝"].join("\n");
+
+  /* ---------- Contenido (idéntico al CV en PDF, versión pública) ---------- */
+  const ABOUT = () => '<div class="me"><img src="foto.jpg" alt="Foto de Fayçal Ibghachene Souki" width="96" height="96"><div><div class="bright">Fayçal Ibghachene Souki</div>' +
+    '<div class="ok">Desarrollador de software e IA · Responsable de desarrollo en VOTUM LABS</div><div class="muted">Murcia, España</div></div></div><br>' +
+    '<div>Desarrollo software e inteligencia artificial aplicada en VOTUM LABS. Me encargo del ciclo completo: entender el problema con el equipo, programar la solución, desplegarla en la nube y mantenerla en producción. Trabajo a diario con IA: Claude Code, agentes y multiagentes, modelos locales y generación de contenido.</div><br>' +
+    '<div>Empecé a programar por mi cuenta en 2020 y después me formé con certificados de profesionalidad de nivel 3 en programación y sistemas. Antes instalé fibra óptica y trabajé en hostelería y transporte. De ahí viene mi forma de trabajar: pruebo en modo de solo lectura antes de tocar datos reales, prefiero lo sencillo de mantener y tengo en cuenta la protección de datos desde el principio.</div>';
+
+  const EXPERIENCIA = [
+    ["01-votum-labs.md", () => job("Desarrollador de software e IA", "ago. 2026 – actualidad", "VOTUM LABS · Murcia") +
+      '<div>Llevo el desarrollo de software, las integraciones y la IA aplicada de la compañía y de sus marcas.</div>' + items([
+      "<b>Asistente con IA para SOS by Happy Pets</b> (España e Italia). API en FastAPI con motor de recomendación propio, IA a través de OpenRouter con respuestas en streaming e informes PDF personalizados con ReportLab. Se integra en WordPress como widget y sustituye a la herramienta SaaS anterior.",
+      "<b>Privacidad y calidad.</b> Contenido validado por la veterinaria de la marca, política de privacidad propia, conservación de datos limitada a 9 meses y tests automatizados.",
+      "<b>Despliegue seguro en AWS EC2:</b> Nginx, systemd, fail2ban con filtros propios, SSH endurecido, copias de seguridad automáticas y despliegue desde GitHub.",
+      "<b>Panel de inventario con IA</b> para VOTUM LABS y RUMM (app de escritorio). Lee Odoo y Holded en modo solo lectura, calcula previsión de demanda, punto de pedido y clasificación ABC/XYZ, genera alertas e incluye un asistente de IA. FastAPI, pywebview y compilación con GitHub Actions.",
+      "<b>CRM de visita médica (en fase de lanzamiento).</b> Registra visitas médicas y entregas de muestras de Cronidol, Cripets, Sportidol y SOS Pets, con paneles por rol y exportación. Correo de bienvenida, doble factor de autenticación y contraseñas seguras. Tailwind CSS y Chart.js.",
+      "<b>Stock entre Holded y Decathlon (Mirakl) para RUMM</b>, empresa socia: script en Python con cron en AWS, probado en simulación y con avisos por Telegram.",
+      "<b>Terminal de fichaje NFC para Odoo 18:</b> ESP32 con lector RC522, reloj RTC y cola offline en microSD. Llavero NFC diseñado en 3D.",
+      "<b>Localizadores de puntos de venta</b> de SOS Pets (España e Italia) y Cronidol (España), integrados en las webs oficiales: mapas en My Maps con buscador por código postal que muestra el punto más cercano, con geolocalización gratuita sin la API de Google.",
+      "<b>Además:</b> agentes de IA sobre Odoo e informe trimestral del área de desarrollo para dirección."])],
+    ["02-votum-labs-practicas.md", () => job("Ingeniero de software e integraciones IA · prácticas", "may. – jun. 2026", "VOTUM LABS · Murcia") + items([
+      "Agente de IA en AWS que extrae datos de Odoo y calcula KPIs de negocio. Conexión con XML-RPC para autenticar y JSON-RPC para lecturas masivas.",
+      "Skills propias para el agente Hermes: consultas por Telegram en lenguaje natural, cálculos sobre facturas y pedidos e informes al momento.",
+      "Aplicación de escritorio en C# y .NET (Windows Forms) con acceso a Odoo para filtrar clientes, ventas y pedidos por provincia.",
+      "Para RUMM: aplicación en C# que genera códigos de barras, los da de alta en Holded y los publica en Decathlon mediante la API de Mirakl."])],
+    ["03-avanza-fibra.md", () => job("Técnico instalador de telecomunicaciones (FTTH)", "jun. – jul. 2023", "Avanza Fibra · Murcia") +
+      items(["Instalación de fibra óptica en la reforma de quirófanos del Hospital Clínico Universitario Virgen de la Arrixaca."])],
+    ["04-hosteleria.md", () => job("Camarero y encargado de caja", "2016 – 2025 · veranos", "Chiringuito Playa Chica y Kiosco Bar Escuela de Vela Estacio Playa · La Manga") +
+      items(["Servicio de barra y sala, cobros en caja y gestión de pedidos."])],
+    ["05-otra-experiencia.md", () => job("Otra experiencia", "2015 – 2026") +
+      items(["Transporte y reparto (Comercial Colemur, 2021–2022; Takeaway Express, 2024), camarero para eventos (La Torre, 2015–2019; Restaurante Patricia, 2026) y construcción (Escudero Escayolas, 2017)."])]
+  ];
+
+  const PROYECTOS = [
+    ["agentes-autoalojados.md", "<b>Agentes de IA autoalojados y modelos locales.</b> Hermes Agent en AWS EC2, en Docker con Ollama y en escritorio, por Telegram. Modelos abiertos (DeepSeek, Qwen, Gemma) con LM Studio para no enviar datos a terceros."],
+    ["ciberseguridad-defensiva.md", "<b>Laboratorio Linux y ciberseguridad defensiva.</b> Ubuntu 24.04 con Docker, Oracle XE y VirtualBox, y máquinas virtuales con Debian, Fedora, Arch, Kali y Parrot. Retos de OverTheWire, protección de servidores con fail2ban y nginx, y auditoría de mi propia red con Nmap. Mi objetivo es la seguridad ética (white hat)."],
+    ["web-por-encargo.md", "<b>Desarrollo web por encargo.</b> Propuesta de web para un centro de entrenamiento de Murcia, landing de captación en WordPress para campañas de Instagram Ads (Calendly y MailerLite) y reservas con Google Calendar."],
+    ["form-d-radar.md", "<b>Form D Radar (prototipo).</b> Ranking de startups a partir de los datos públicos de la SEC, con base SQLite, enriquecimiento con Wikidata, noticias y Hacker News, y sección España con rondas verificadas en el BORME. Python sin dependencias y dashboard estático."],
+    ["agente-asesorias.md", "<b>Agente de IA para asesorías (prototipo).</b> FastAPI detrás de Nginx con HTTPS. Lee facturas, tickets y emails, y el código verifica cuadres de IVA y NIF antes de dar el dato por bueno: la IA propone y el código comprueba."]
+  ];
+
+  const SKILLS = [
+    ["ia-y-agentes.txt", "IA y agentes", ["Claude","Claude Code","Skills, subagentes y comandos","claude-code-templates","ChatGPT","Gemini","DeepSeek","Ingeniería de prompts","Sistemas multiagente","Hermes Agent","OpenRouter","IA conversacional","n8n","Bots de Telegram"]],
+    ["ia-local-y-generativa.txt", "IA local y generativa", ["Ollama","LM Studio","Modelos según hardware","Gestión de contexto","Imagen y audio con IA","Contenido con IA"]],
+    ["lenguajes.txt", "Lenguajes", ["Python","FastAPI","C# / .NET","PHP / Laravel","SQL","PL/SQL","JavaScript","HTML / CSS","Tailwind CSS","C","Flutter / Dart"]],
+    ["cloud-y-sistemas.txt", "Cloud y sistemas", ["AWS EC2","Vercel","Netlify","Supabase","nginx","Docker","Docker Compose","Virtualización","Git / GitHub","GitHub Actions","SSH","cron"]],
+    ["linux.txt", "Linux", ["Ubuntu (principal)","Debian","Fedora","Arch","Mint","Kali","Parrot","Bash scripting"]],
+    ["integraciones-y-erp.txt", "Integraciones y ERP", ["Odoo","XML-RPC","JSON-RPC","APIs REST","Holded","Mirakl","WordPress"]],
+    ["bases-de-datos.txt", "Bases de datos", ["Oracle 21c / XE","MySQL","SQL Developer"]],
+    ["hardware-y-redes.txt", "Hardware y redes", ["ESP32 (Arduino)","RFID / NFC","Fibra FTTH","CCTV","Montaje de equipos","Microsoldadura","Impresión 3D"]],
+    ["seguridad-y-datos.txt", "Seguridad y datos", ["RGPD desde el diseño","Pruebas en solo lectura","fail2ban","Nmap","OverTheWire"]]
+  ];
+  const HABILIDADES = ["Autodidacta","Resolución de problemas","Comunicación con perfiles no técnicos","Documentación técnica","Validación médica y legal"];
+
+  const FORMACION = [
+    ["certificados.txt", "certificados de profesionalidad", () => items([
+      '<span class="bright">IFCD0111</span> · Nivel 3 · Programación en lenguajes estructurados · 175 h de prácticas',
+      '<span class="bright">IFCT0609</span> · Nivel 3 · 2024 · Programación de sistemas informáticos · 590 h',
+      '<span class="bright">IFCT0210</span> · Nivel 2 · 2022 · Operación de sistemas informáticos · 600 h',
+      '<span class="bright">ELES0109</span> · Nivel 2 · 2021 · Megafonía, sonorización y CCTV · 590 h'])],
+    ["estudios.txt", "formación", () => items([
+      "1.º de Bachillerato de Ciencias y Tecnología · IES Ramón y Cajal · 2016",
+      "Educación Secundaria Obligatoria · IES Aljada, Puente Tocinos · 2012",
+      "Aprendizaje autodidacta desde 2020 · Desarrollo, Linux, AWS e IA"])],
+    ["otra-formacion.txt", "otra formación", () => items([
+      "Marketing digital y eCommerce · 80 h · FREMM · 2017",
+      "PRL en construcción · 60 h · 2017"])],
+    ["permisos.txt", "otros datos", () => items(["Permisos B, A y PER · vehículo propio"])]
+  ];
+  const IDIOMAS = () => '<div class="h">idiomas</div>' + items(["Español · nativo","Árabe · nativo","Inglés · básico-intermedio","Francés · básico-intermedio"]);
+  const CONTACTO = () => '<div class="h">contacto</div>' +
+    '<div><span class="muted">ubicación</span> Murcia, España</div>' +
+    '<div><span class="muted">email    </span> <a href="mailto:' + email() + '">' + email() + '</a></div>' +
+    '<div><span class="muted">linkedin </span> <a href="' + LINKEDIN + '" target="_blank" rel="noopener">linkedin.com/in/fayçal-i-3a4752200</a></div>';
+
+  /* ---------- Alias (lo que ejecutan los botones) ---------- */
+  const ALIASES = {
+    whoami: "cat ~/about.txt",
+    experiencia: "cat ~/experiencia/*",
+    proyectos: "cat ~/proyectos/*",
+    skills: "cat ~/skills/*",
+    formacion: "cat ~/formacion/*",
+    idiomas: "cat ~/idiomas.txt",
+    contacto: "cat ~/contacto.vcf",
+    ll: "ls -la"
+  };
+  const block = html => '<div class="block">' + html + '</div>';
+  const SECTION = {
+    whoami: () => block(ABOUT()),
+    experiencia: () => block('<div class="h">experiencia profesional</div>' + EXPERIENCIA.map(e => e[1]()).join("<br>")),
+    proyectos: () => block('<div class="h">proyectos técnicos propios</div>' + items(PROYECTOS.map(p => p[1]))),
+    skills: () => block('<div class="h">competencias técnicas</div>' + SKILLS.map(s => '<div class="muted"># ' + s[1] + '</div>' + tags(s[2])).join("") + '<br><div class="h">habilidades</div>' + tags(HABILIDADES)),
+    formacion: () => block(FORMACION.map(f => '<div class="h">' + f[1] + '</div>' + f[2]()).join("<br>")),
+    idiomas: () => block(IDIOMAS()),
+    contacto: () => block(CONTACTO())
+  };
+
+  /* ---------- Sistema de archivos virtual ---------- */
+  const file = (render, size) => ({ type: "file", render, size: size || 0 });
+  const dir = (children, extra) => Object.assign({ type: "dir", children }, extra || {});
+  const BASHRC = () => '<div class="line"><span class="muted"># ~/.bashrc · alias del CV</span>\n' +
+    Object.entries(ALIASES).map(([a, c]) => '<span class="ok">alias</span> ' + a + "='" + esc(c) + "'").join("\n") +
+    '\n\n<span class="muted"># si has llegado hasta aquí: prueba también sudo, neofetch o hack</span></div>';
+  const SECRETO = () => '<div class="ok">Si has llegado hasta aquí, hablamos el mismo idioma.</div><div>Escríbeme: <a href="mailto:' + email() + '">' + email() + '</a></div>';
+
+  const fsHome = dir({
+    "about.txt": file(() => ABOUT(), 1180),
+    "contacto.vcf": file(() => CONTACTO(), 240),
+    "idiomas.txt": file(() => IDIOMAS(), 96),
+    "foto.jpg": file(() => '<div class="me"><img src="foto.jpg" alt="Foto de Fayçal Ibghachene Souki" width="160" height="160"></div>', 14336),
+    "experiencia": dir(Object.fromEntries(EXPERIENCIA.map(e => [e[0], file(() => e[1](), 900)]))),
+    "proyectos": dir(Object.fromEntries(PROYECTOS.map(p => [p[0], file(() => items([p[1]]), 420)]))),
+    "skills": dir(Object.assign(
+      Object.fromEntries(SKILLS.map(s => [s[0], file(() => '<div class="muted"># ' + s[1] + '</div>' + tags(s[2]), 180)])),
+      { "habilidades.txt": file(() => '<div class="h">habilidades</div>' + tags(HABILIDADES), 140) })),
+    "formacion": dir(Object.fromEntries(FORMACION.map(f => [f[0], file(() => '<div class="h">' + f[1] + '</div>' + f[2](), 260)]))),
+    ".bashrc": file(BASHRC, 312),
+    ".secreto": file(SECRETO, 88),
+    ".ssh": dir({}, { locked: true })
+  });
+  const fsRoot = dir({ home: dir({ faycal: fsHome }) });
+
+  let cwd = HOME, prevDir = HOME;
+  const pretty = p => p === HOME ? "~" : p.startsWith(HOME + "/") ? "~" + p.slice(HOME.length) : p;
+  const normalize = (path) => {
+    if (!path || path === "~") return HOME;
+    let p = path.replace(/^~(?=\/|$)/, HOME);
+    if (!p.startsWith("/")) p = cwd + "/" + p;
+    const parts = [];
+    p.split("/").forEach(seg => {
+      if (!seg || seg === ".") return;
+      if (seg === "..") parts.pop(); else parts.push(seg);
+    });
+    return "/" + parts.join("/");
+  };
+  const lookup = abs => {
+    let node = fsRoot;
+    for (const seg of abs.split("/").filter(Boolean)) {
+      if (node.type !== "dir" || !node.children[seg]) return null;
+      node = node.children[seg];
+    }
+    return node;
+  };
+  const names = (node, all) => Object.keys(node.children).filter(n => all || !n.startsWith(".")).sort((a, b) => a.replace(/^\./, "").localeCompare(b.replace(/^\./, ""), "es"));
+  const colorName = (n, node) => (n === "." || n === "..") ? '<span class="path">' + n + '</span>' : node.type === "dir" ? '<span class="path">' + esc(n) + '/</span>' : n.startsWith(".") ? '<span class="muted">' + esc(n) + '</span>' : esc(n);
+  const setPrompt = () => { const p = pretty(cwd); promptPath.textContent = p; titleBar.textContent = USER + "@" + HOST + ": " + p; };
+
+  // Expande comodines del tipo dir/* o *.md
+  const expand = arg => {
+    if (!arg.includes("*")) return [arg];
+    const slash = arg.lastIndexOf("/");
+    const base = slash >= 0 ? arg.slice(0, slash) || "/" : ".";
+    const pat = slash >= 0 ? arg.slice(slash + 1) : arg;
+    const node = lookup(normalize(base));
+    if (!node || node.type !== "dir") return [arg];
+    const re = new RegExp("^" + pat.split("*").map(s => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
+    const hits = names(node, pat.startsWith(".")).filter(n => re.test(n)).map(n => (slash >= 0 ? arg.slice(0, slash + 1) : "") + n);
+    return hits.length ? hits : [arg];
+  };
+
+  /* ---------- Comandos ---------- */
+  const NOENT = "No existe el fichero o el directorio";
+  const err = s => '<div class="err">' + s + '</div>';
+  const parseFlags = args => {
+    const flags = new Set(), rest = [];
+    args.forEach(a => { if (/^-[a-zA-Z]+$/.test(a)) a.slice(1).split("").forEach(f => flags.add(f)); else rest.push(a); });
+    return { flags, rest };
+  };
+  const plain = html => { const d = document.createElement("div"); d.innerHTML = html.replace(/<br\s*\/?>/g, "\n").replace(/<\/div>/g, "</div>\n"); return d.textContent; };
+  const walk = (node, path, cb) => {
+    Object.keys(node.children).forEach(n => {
+      const child = node.children[n], p = path + "/" + n;
+      if (child.type === "dir") { if (!child.locked) walk(child, p, cb); } else cb(p, child);
+    });
+  };
+
+  const CMDS = {
+    help: () => block('<div class="h">comandos</div>' +
+      [["ls [-a] [-l] [ruta]","lista archivos (-a muestra los ocultos)"],["cd &lt;dir&gt;","entra en un directorio (cd .. sube, cd ~ vuelve)"],["pwd","muestra dónde estás"],["cat &lt;archivo&gt;","muestra un archivo (admite comodines: cat proyectos/*)"],["tree [-a]","dibuja el árbol de directorios"],["grep -ri &lt;texto&gt;","busca en todo el CV (prueba: grep -ri python)"],["history","comandos que has usado"],["alias","atajos definidos en ~/.bashrc"],["clear","limpia la pantalla (o Ctrl+L)"]]
+        .map(([c, d]) => '<div><span class="ok">' + c.padEnd(22, " ") + '</span><span class="muted">' + d + '</span></div>').join("") +
+      '<br><div class="h">atajos</div><div>' + Object.keys(ALIASES).filter(a => a !== "ll").map(a => '<span class="ok">' + a + '</span>').join("  ") + '</div>' +
+      '<div class="muted" style="margin-top:6px">Pista: no todo aparece con un simple ls. Un buen white hat sabe buscar.</div>'),
+    pwd: () => '<div>' + cwd + '</div>',
+    cd: args => {
+      let target = args[0];
+      const dash = target === "-";
+      if (dash) target = prevDir;
+      const abs = normalize(target);
+      const node = lookup(abs);
+      if (!node) return err("bash: cd: " + esc(args[0]) + ": " + NOENT);
+      if (node.type !== "dir") return err("bash: cd: " + esc(args[0]) + ": No es un directorio");
+      if (node.locked) return err("bash: cd: " + esc(args[0]) + ": Permiso denegado");
+      prevDir = cwd; cwd = abs; setPrompt();
+      return dash ? '<div>' + esc(pretty(cwd)) + '</div>' : null;
+    },
+    ls: args => {
+      const { flags, rest } = parseFlags(args);
+      const all = flags.has("a"), long = flags.has("l");
+      const targets = rest.length ? rest.flatMap(expand) : ["."];
+      return targets.map(t => {
+        const abs = normalize(t), node = lookup(abs);
+        if (!node) return err("ls: no se puede acceder a '" + esc(t) + "': " + NOENT);
+        if (node.type === "file") return '<div>' + esc(t) + '</div>';
+        if (node.locked) return err("ls: no se puede abrir el directorio '" + esc(t) + "': Permiso denegado");
+        let list = names(node, all);
+        if (all) list = [".", ".."].concat(list);
+        const head = targets.length > 1 ? '<div class="bright">' + esc(t) + ':</div>' : "";
+        if (!long) return head + '<div>' + list.map(n => colorName(n, n === "." || n === ".." ? { type: "dir" } : node.children[n])).join("  ") + '</div>';
+        const rows = list.map(n => {
+          const c = n === "." || n === ".." ? { type: "dir" } : node.children[n];
+          const perm = c.type === "dir" ? (c.locked ? "drwx------" : "drwxr-xr-x") : "-rw-r--r--";
+          const size = String(c.type === "dir" ? 4096 : c.size).padStart(6, " ");
+          return '<div><span class="muted">' + perm + '  faycal faycal ' + size + '  dic 20</span>  ' + colorName(n, c) + '</div>';
+        });
+        return head + '<div class="muted">total ' + list.length * 4 + '</div>' + rows.join("");
+      }).join("");
+    },
+    cat: args => {
+      if (!args.length) return '<div class="muted">cat: falta un archivo. Prueba: cat about.txt</div>';
+      const paths = args.flatMap(expand);
+      return block(paths.map(t => {
+        const node = lookup(normalize(t));
+        if (!node) return err("cat: " + esc(t) + ": " + NOENT);
+        if (node.type === "dir") return err("cat: " + esc(t) + ": Es un directorio");
+        return node.render();
+      }).join("<br>"));
+    },
+    tree: args => {
+      const { flags, rest } = parseFlags(args);
+      const all = flags.has("a");
+      const abs = normalize(rest[0] || ".");
+      const node = lookup(abs);
+      if (!node || node.type !== "dir") return err("tree: " + esc(rest[0] || ".") + ": " + NOENT);
+      let dirs = 0, files = 0;
+      const lines = ['<span class="path">' + esc(rest[0] || pretty(abs)) + '</span>'];
+      const draw = (n, prefix) => {
+        const list = names(n, all);
+        list.forEach((name, i) => {
+          const c = n.children[name], last = i === list.length - 1;
+          lines.push('<span class="muted">' + prefix + (last ? "└── " : "├── ") + '</span>' + colorName(name, c));
+          if (c.type === "dir") { dirs++; if (!c.locked) draw(c, prefix + (last ? "    " : "│   ")); } else files++;
+        });
+      };
+      draw(node, "");
+      return '<div class="line">' + lines.join("\n") + '\n\n' + dirs + ' directorios, ' + files + ' archivos</div>';
+    },
+    grep: args => {
+      const { flags, rest } = parseFlags(args);
+      if (!rest.length) return err("Uso: grep [-i] [-r] TEXTO [RUTA]");
+      const needle = rest[0].replace(/^["']|["']$/g, "");
+      const ci = flags.has("i");
+      const start = normalize(rest[1] || ".");
+      const node = lookup(start);
+      if (!node) return err("grep: " + esc(rest[1]) + ": " + NOENT);
+      const hits = [];
+      const test = s => ci ? s.toLowerCase().includes(needle.toLowerCase()) : s.includes(needle);
+      const scan = (p, f) => plain(f.render()).split("\n").map(l => l.trim()).filter(l => l && test(l)).forEach(l => {
+        const shown = esc(l).replace(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), ci ? "gi" : "g"), m => '<span class="warn">' + m + '</span>');
+        hits.push('<div><span class="path">' + esc(pretty(p)) + '</span><span class="muted">:</span> ' + shown + '</div>');
+      });
+      if (node.type === "file") scan(start, node);
+      else if (!flags.has("r")) return err("grep: " + esc(rest[1] || ".") + ": Es un directorio (usa -r)");
+      else walk(node, start === "/" ? "" : start, scan);
+      return hits.length ? hits.join("") : '<div class="muted">Sin resultados para «' + esc(needle) + '».</div>';
+    },
+    history: () => '<div class="line">' + history.map((h, i) => String(i + 1).padStart(4, " ") + "  " + esc(h)).join("\n") + '</div>',
+    alias: () => '<div class="line">' + Object.entries(ALIASES).map(([a, c]) => "alias " + a + "='" + esc(c) + "'").join("\n") + '</div>',
+    type: args => args.map(a => ALIASES[a] ? '<div>' + esc(a) + ' es un alias de «' + esc(ALIASES[a]) + '»</div>' : CMDS[a] ? '<div>' + esc(a) + ' es una orden interna del shell</div>' : err("bash: type: " + esc(a) + ": no se encontró")).join(""),
+    echo: args => '<div>' + esc(args.join(" ").replace(/\$USER/g, USER).replace(/\$HOME/g, HOME).replace(/\$PWD/g, cwd)) + '</div>',
+    clear: () => { term.innerHTML = ""; return null; },
+    date: () => '<div>' + esc(new Date().toLocaleString("es-ES", { dateStyle: "full", timeStyle: "medium" })) + '</div>',
+    uname: args => '<div>' + (args.includes("-a") ? "Linux thothalpha 6.8.0-cv #2026 SMP x86_64 GNU/Linux" : "Linux") + '</div>',
+    hostname: () => '<div>' + HOST + '</div>',
+    id: () => '<div>uid=1000(faycal) gid=1000(faycal) grupos=1000(faycal),27(whitehat)</div>',
+    man: args => '<div class="muted">No hay entrada de manual para ' + esc(args[0] || "eso") + '. Prueba <span class="ok">help</span>.</div>',
+    sudo: () => err("[sudo] permiso denegado.") + '<div class="muted">Este sistema es white hat: aquí no se escalan privilegios sin autorización. ;)</div>',
+    hack: () => '<div class="warn">Iniciando ataque…</div><div class="muted">Es broma. Solo pruebo sistemas propios o con permiso por escrito.</div>',
+    exit: () => '<div class="muted">No hay salida: mejor escribe <span class="ok">contacto</span>.</div>',
+    neofetch: () => '<div class="ascii">' + ASCII + '</div><div><span class="ok">os</span>      Ubuntu (principal)</div><div><span class="ok">rol</span>     Desarrollador de software e IA · Responsable de desarrollo</div><div><span class="ok">shell</span>   bash</div><div><span class="ok">editor</span>  Claude Code + VS Code</div><div><span class="ok">uptime</span>  programando desde 2020</div>'
+  };
+  ["rm", "mkdir", "touch", "mv", "cp", "rmdir", "chmod", "chown", "nano", "vim", "vi"].forEach(c => {
+    CMDS[c] = args => args.join(" ") === "-rf /" ? err("Buen intento.") : err(c + ": sistema de archivos de solo lectura") + '<div class="muted">Este CV se mira, no se toca. ;)</div>';
+  });
+
+  /* ---------- Salida ---------- */
+  const history = []; let hIdx = 0;
+  function echo(cmd) {
+    const d = document.createElement("div");
+    d.className = "line";
+    d.innerHTML = '<span class="prompt">' + USER + "@" + HOST + '</span><span class="muted">:</span><span class="path"></span><span class="muted">$</span> <span class="cmd"></span>';
+    d.querySelector(".path").textContent = pretty(cwd);
+    d.querySelector(".cmd").textContent = cmd;
+    term.appendChild(d);
+  }
+  function out(html) {
+    if (html == null || html === "") return;
+    const d = document.createElement("div");
+    d.innerHTML = html;
+    term.appendChild(d);
+    if (!reduced) d.animate([{ opacity: 0, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" });
+  }
+  const tokenize = s => (s.match(/"[^"]*"|'[^']*'|\S+/g) || []).map(t => t.replace(/^(["'])(.*)\1$/, "$2"));
+
+  function exec(line) {
+    const parts = tokenize(line);
+    if (!parts.length) return null;
+    const name = parts[0], args = parts.slice(1);
+    if (ALIASES[name] && !args.length && SECTION[name]) return SECTION[name]();
+    if (ALIASES[name]) return exec(ALIASES[name] + " " + args.join(" "));
+    if (CMDS[name]) return CMDS[name](args);
+    const node = lookup(normalize(name));
+    if (name.includes("/") && node) return err("bash: " + esc(name) + ": " + (node.type === "dir" ? "Es un directorio" : "Permiso denegado"));
+    return err("bash: " + esc(name) + ": orden no encontrada") + '<div class="muted">Escribe <span class="ok">help</span> para ver los comandos.</div>';
+  }
+  function run(raw, fromButton) {
+    const cmd = raw.trim();
+    echo(cmd);
+    if (cmd) { history.push(cmd); hIdx = history.length; }
+    if (cmd === "rm -rf /" || cmd === "sudo rm -rf /") out(err("Buen intento."));
+    else if (fromButton && SECTION[cmd]) out(SECTION[cmd]());
+    else out(exec(cmd));
+    term.scrollTop = term.scrollHeight;
+  }
+
+  /* ---------- Entrada: historial y autocompletado ---------- */
+  const complete = () => {
+    const v = input.value;
+    const parts = v.split(/\s+/);
+    const last = parts[parts.length - 1];
+    let options = [];
+    if (parts.length === 1) {
+      options = Object.keys(CMDS).concat(Object.keys(ALIASES)).filter(c => c.startsWith(last)).sort();
+    } else {
+      const slash = last.lastIndexOf("/");
+      const base = slash >= 0 ? last.slice(0, slash) || "/" : ".";
+      const pre = slash >= 0 ? last.slice(slash + 1) : last;
+      const node = lookup(normalize(base));
+      if (node && node.type === "dir") {
+        options = names(node, pre.startsWith(".")).filter(n => n.startsWith(pre))
+          .map(n => (slash >= 0 ? last.slice(0, slash + 1) : "") + n + (node.children[n].type === "dir" ? "/" : ""));
+      }
+    }
+    if (!options.length) return;
+    if (options.length === 1) {
+      parts[parts.length - 1] = options[0];
+      input.value = parts.join(" ") + (options[0].endsWith("/") ? "" : " ");
+      return;
+    }
+    let common = options[0];
+    options.forEach(o => { while (!o.startsWith(common)) common = common.slice(0, -1); });
+    if (common.length > last.length) { parts[parts.length - 1] = common; input.value = parts.join(" "); return; }
+    echo(v);
+    out('<div class="muted">' + options.map(o => esc(o.replace(/^.*\/(?=.)/, ""))).join("   ") + '</div>');
+    term.scrollTop = term.scrollHeight;
+  };
+
+  form.addEventListener("submit", e => { e.preventDefault(); const v = input.value; input.value = ""; run(v); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp") { if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } e.preventDefault(); }
+    else if (e.key === "ArrowDown") { if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; } else { hIdx = history.length; input.value = ""; } e.preventDefault(); }
+    else if (e.key === "Tab") { e.preventDefault(); complete(); }
+    else if (e.key.toLowerCase() === "l" && e.ctrlKey) { e.preventDefault(); term.innerHTML = ""; }
+    else if (e.key.toLowerCase() === "c" && e.ctrlKey && !window.getSelection().toString()) { e.preventDefault(); echo(input.value + "^C"); input.value = ""; }
+  });
+  document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { run(b.dataset.cmd, true); input.focus({ preventScroll: true }); }));
+  term.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({ preventScroll: true }); });
+
+  /* ---------- Arranque ---------- */
+  setPrompt();
+  const boot = [
+    '<div class="ascii" aria-hidden="true">' + ASCII + '</div>',
+    '<div class="muted">CV interactivo · v2.0 · escrito a mano, sin frameworks</div>',
+    '<div class="ok">[ ok ] montando /home/faycal…</div>',
+    '<div class="ok">[ ok ] comprobando integridad: white hat</div><br>'
+  ];
+  let i = 0;
+  (function next() {
+    if (i < boot.length) { out(boot[i++]); setTimeout(next, reduced ? 0 : 220); }
+    else {
+      run("whoami", true);
+      out('<div class="muted">Escribe <span class="ok">help</span> para ver los comandos, o <span class="ok">ls</span> para explorar.</div><br>');
+      if (window.matchMedia("(hover: hover)").matches) input.focus({ preventScroll: true });
+    }
+  })();
+})();
