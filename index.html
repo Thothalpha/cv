@@ -98,8 +98,7 @@ a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--gree
   const user = "dragocapital", domain = "protonmail.com";
   const email = () => user + "@" + domain;
   const LINKEDIN = "https://www.linkedin.com/in/fay%C3%A7al-i-3a4752200/";
-  const GITHUB = "https://github.com/Thothalpha";
-  const tags = list => list.map(t => '<span class="tag">' + t + '</span>').join("");
+    const tags = list => list.map(t => '<span class="tag">' + t + '</span>').join("");
   const items = list => list.map(t => '<div class="item">' + t + '</div>').join("");
 
   const ASCII = [
@@ -115,76 +114,87 @@ a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--gree
       desc: "lista de comandos",
       run: () => '<div class="block">' +
         '<div class="h">comandos disponibles</div>' +
-        [["whoami","quién soy"],["experiencia","experiencia profesional"],["proyectos","proyectos técnicos propios"],["skills","competencias técnicas"],["formacion","certificados y formación"],["idiomas","idiomas"],["contacto","cómo hablar conmigo"],["ls","lista los archivos del CV"],["cat &lt;archivo&gt;","muestra un archivo (prueba: cat about.txt)"],["clear","limpia la pantalla"]]
+        [["whoami","quién soy"],["experiencia","experiencia profesional"],["proyectos","proyectos técnicos propios"],["skills","competencias técnicas y habilidades"],["formacion","certificados, formación y otros datos"],["idiomas","idiomas"],["contacto","cómo hablar conmigo"],["ls","lista los archivos del CV"],["cat &lt;archivo&gt;","muestra un archivo (prueba: cat about.txt)"],["clear","limpia la pantalla"]]
           .map(([c,d]) => '<div><span class="ok">' + c.padEnd(16," ") + '</span><span class="muted">' + d + '</span></div>').join("") +
         '<div class="muted" style="margin-top:6px">Hay algún comando más escondido. Un buen white hat sabe buscar.</div></div>'
     },
     whoami: {
       desc: "quién soy",
       run: () => '<div class="block"><div class="me"><img src="foto.jpg" alt="Foto de Fayçal Ibghachene Souki" width="96" height="96"><div><div class="bright">Fayçal Ibghachene Souki</div>' +
-        '<div class="ok">Desarrollador de software e IA · VOTUM LABS · Murcia, España</div></div></div><br>' +
-        '<div>Desarrollo software e inteligencia artificial aplicada: entiendo el problema con el equipo, programo la solución, la despliego en la nube y la mantengo en producción.</div><br>' +
-        '<div>Empecé a programar por mi cuenta en 2020 y me formé con certificados de profesionalidad de nivel 3 en programación y sistemas. Trabajo a diario con IA: Claude Code, agentes y multiagentes, modelos locales y generación de contenido.</div><br>' +
-        '<div class="muted">Mi forma de trabajar: pruebo en solo lectura antes de tocar datos reales, prefiero lo sencillo de mantener y tengo en cuenta la protección de datos desde el principio. Objetivo: seguridad ética (white hat).</div></div>'
+        '<div class="ok">Desarrollador de software e IA · Responsable de desarrollo en VOTUM LABS</div><div class="muted">Murcia, España</div></div></div><br>' +
+        '<div>Desarrollo software e inteligencia artificial aplicada en VOTUM LABS. Me encargo del ciclo completo: entender el problema con el equipo, programar la solución, desplegarla en la nube y mantenerla en producción. Trabajo a diario con IA: Claude Code, agentes y multiagentes, modelos locales y generación de contenido.</div><br>' +
+        '<div>Empecé a programar por mi cuenta en 2020 y después me formé con certificados de profesionalidad de nivel 3 en programación y sistemas. Antes instalé fibra óptica y trabajé en hostelería y transporte. De ahí viene mi forma de trabajar: pruebo en modo de solo lectura antes de tocar datos reales, prefiero lo sencillo de mantener y tengo en cuenta la protección de datos desde el principio.</div></div>'
     },
     experiencia: {
       desc: "experiencia profesional",
       run: () => '<div class="block">' +
         '<div class="h">experiencia profesional</div>' +
         '<div class="bright">Desarrollador de software e IA <span class="when">· ago. 2026 – actualidad</span></div><div class="ok">VOTUM LABS · Murcia</div>' +
+        '<div>Llevo el desarrollo de software, las integraciones y la IA aplicada de la compañía y de sus marcas.</div>' +
         items([
-          "Asistentes conversacionales con IA para las marcas de la compañía: API en FastAPI, motor de recomendación propio e informes PDF personalizados.",
-          "Despliegue seguro en AWS EC2: Nginx, systemd, fail2ban con filtros propios, SSH endurecido y copias de seguridad automáticas.",
-          "Panel de inventario con IA sobre Odoo y Holded: previsión de demanda, punto de pedido, clasificación ABC/XYZ y alertas (<a href=\"https://github.com/Thothalpha/panel-inventario-app\" target=\"_blank\" rel=\"noopener\">código abierto</a>).",
-          "CRM para el equipo comercial, con doble factor de autenticación y paneles por rol.",
-          "Localizadores de puntos de venta con buscador por código postal y geolocalización gratuita.",
-          "Integraciones por API entre ERP y marketplaces, y terminal de fichaje NFC con ESP32 conectado a Odoo.",
-          "Desarrollo de aplicaciones móviles y webs corporativas."
+          "<b>Asistente con IA para SOS by Happy Pets</b> (España e Italia). API en FastAPI con motor de recomendación propio, IA a través de OpenRouter con respuestas en streaming e informes PDF personalizados con ReportLab. Se integra en WordPress como widget y sustituye a la herramienta SaaS anterior.",
+          "<b>Privacidad y calidad.</b> Contenido validado por la veterinaria de la marca, política de privacidad propia, conservación de datos limitada a 9 meses y tests automatizados.",
+          "<b>Despliegue seguro en AWS EC2:</b> Nginx, systemd, fail2ban con filtros propios, SSH endurecido, copias de seguridad automáticas y despliegue desde GitHub.",
+          "<b>Panel de inventario con IA</b> para VOTUM LABS y RUMM (app de escritorio). Lee Odoo y Holded en modo solo lectura, calcula previsión de demanda, punto de pedido y clasificación ABC/XYZ, genera alertas e incluye un asistente de IA. FastAPI, pywebview y compilación con GitHub Actions.",
+          "<b>CRM de visita médica (en fase de lanzamiento).</b> Registra visitas médicas y entregas de muestras de Cronidol, Cripets, Sportidol y SOS Pets, con paneles por rol y exportación. Correo de bienvenida, doble factor de autenticación y contraseñas seguras. Tailwind CSS y Chart.js.",
+          "<b>Stock entre Holded y Decathlon (Mirakl) para RUMM</b>, empresa socia: script en Python con cron en AWS, probado en simulación y con avisos por Telegram.",
+          "<b>Terminal de fichaje NFC para Odoo 18:</b> ESP32 con lector RC522, reloj RTC y cola offline en microSD. Llavero NFC diseñado en 3D.",
+          "<b>Localizadores de puntos de venta</b> de SOS Pets (España e Italia) y Cronidol (España), integrados en las webs oficiales: mapas en My Maps con buscador por código postal que muestra el punto más cercano, con geolocalización gratuita sin la API de Google.",
+          "<b>Además:</b> agentes de IA sobre Odoo e informe trimestral del área de desarrollo para dirección."
         ]) + '<br>' +
-        '<div class="bright">Ingeniero de software e integraciones IA (prácticas) <span class="when">· may. – jun. 2026</span></div><div class="ok">VOTUM LABS · Murcia</div>' +
+        '<div class="bright">Ingeniero de software e integraciones IA · prácticas <span class="when">· may. – jun. 2026</span></div><div class="ok">VOTUM LABS · Murcia</div>' +
         items([
-          "Agente de IA en AWS que extrae datos de Odoo (XML-RPC y JSON-RPC) y calcula KPIs de negocio.",
-          "Skills propias para un agente de IA con consultas por Telegram en lenguaje natural.",
-          "Aplicaciones de escritorio en C# y .NET conectadas a Odoo, Holded y Mirakl."
+          "Agente de IA en AWS que extrae datos de Odoo y calcula KPIs de negocio. Conexión con XML-RPC para autenticar y JSON-RPC para lecturas masivas.",
+          "Skills propias para el agente Hermes: consultas por Telegram en lenguaje natural, cálculos sobre facturas y pedidos e informes al momento.",
+          "Aplicación de escritorio en C# y .NET (Windows Forms) con acceso a Odoo para filtrar clientes, ventas y pedidos por provincia.",
+          "Para RUMM: aplicación en C# que genera códigos de barras, los da de alta en Holded y los publica en Decathlon mediante la API de Mirakl."
         ]) + '<br>' +
         '<div class="bright">Técnico instalador de telecomunicaciones (FTTH) <span class="when">· jun. – jul. 2023</span></div><div class="ok">Avanza Fibra · Murcia</div>' +
-        items(["Instalación de fibra óptica en un proyecto hospitalario."]) + '<br>' +
-        '<div class="bright">Hostelería, transporte y otros empleos <span class="when">· 2015 – 2026</span></div>' +
-        items(["Camarero y encargado de caja en La Manga (veranos), transporte y reparto, y construcción."]) + '</div>'
+        items(["Instalación de fibra óptica en la reforma de quirófanos del Hospital Clínico Universitario Virgen de la Arrixaca."]) + '<br>' +
+        '<div class="bright">Camarero y encargado de caja <span class="when">· 2016 – 2025 · veranos</span></div><div class="ok">Chiringuito Playa Chica y Kiosco Bar Escuela de Vela Estacio Playa · La Manga</div>' +
+        items(["Servicio de barra y sala, cobros en caja y gestión de pedidos."]) + '<br>' +
+        '<div class="bright">Otra experiencia <span class="when">· 2015 – 2026</span></div>' +
+        items(["Transporte y reparto (Comercial Colemur, 2021–2022; Takeaway Express, 2024), camarero para eventos (La Torre, 2015–2019; Restaurante Patricia, 2026) y construcción (Escudero Escayolas, 2017)."]) + '</div>'
     },
     proyectos: {
       desc: "proyectos propios",
       run: () => '<div class="block"><div class="h">proyectos técnicos propios</div>' + items([
-        "<b>Agentes de IA autoalojados y modelos locales.</b> Hermes Agent en AWS, Docker con Ollama y escritorio, por Telegram. Modelos abiertos (DeepSeek, Qwen, Gemma) para no enviar datos a terceros.",
-        "<b>Laboratorio Linux y ciberseguridad defensiva.</b> Ubuntu, Debian, Fedora, Arch, Kali y Parrot en máquinas virtuales. Retos de OverTheWire, fail2ban, nginx y auditoría de mi propia red con Nmap.",
-        "<b>Form D Radar.</b> Ranking de startups con datos públicos de la SEC, enriquecido con Wikidata, noticias y Hacker News, y sección España verificada con el BORME. Python sin dependencias.",
-        "<b>Agente de IA para despachos profesionales.</b> Lee facturas, tickets y emails; el código verifica IVA y NIF antes de dar el dato por bueno. La IA propone y el código comprueba.",
-        "<b>Terminal de fichaje NFC.</b> ESP32, lector RC522, reloj RTC y cola offline en microSD. Llavero diseñado en 3D.",
-        "<b>Desarrollo web por encargo.</b> Webs y landings de captación para negocios locales."
+        "<b>Agentes de IA autoalojados y modelos locales.</b> Hermes Agent en AWS EC2, en Docker con Ollama y en escritorio, por Telegram. Modelos abiertos (DeepSeek, Qwen, Gemma) con LM Studio para no enviar datos a terceros.",
+        "<b>Laboratorio Linux y ciberseguridad defensiva.</b> Ubuntu 24.04 con Docker, Oracle XE y VirtualBox, y máquinas virtuales con Debian, Fedora, Arch, Kali y Parrot. Retos de OverTheWire, protección de servidores con fail2ban y nginx, y auditoría de mi propia red con Nmap. Mi objetivo es la seguridad ética (white hat).",
+        "<b>Desarrollo web por encargo.</b> Propuesta de web para un centro de entrenamiento de Murcia, landing de captación en WordPress para campañas de Instagram Ads (Calendly y MailerLite) y reservas con Google Calendar.",
+        "<b>Form D Radar (prototipo).</b> Ranking de startups a partir de los datos públicos de la SEC, con base SQLite, enriquecimiento con Wikidata, noticias y Hacker News, y sección España con rondas verificadas en el BORME. Python sin dependencias y dashboard estático.",
+        "<b>Agente de IA para asesorías (prototipo).</b> FastAPI detrás de Nginx con HTTPS. Lee facturas, tickets y emails, y el código verifica cuadres de IVA y NIF antes de dar el dato por bueno: la IA propone y el código comprueba."
       ]) + '</div>'
     },
     skills: {
       desc: "competencias técnicas",
       run: () => '<div class="block"><div class="h">competencias técnicas</div>' +
-        '<div class="muted"># IA y agentes</div>' + tags(["Claude","Claude Code","Skills y subagentes","ChatGPT","Gemini","DeepSeek","Ingeniería de prompts","Sistemas multiagente","Hermes Agent","OpenRouter","n8n","Ollama","LM Studio","IA generativa"]) +
-        '<div class="muted"># Lenguajes</div>' + tags(["Python","FastAPI","C# / .NET","PHP / Laravel","SQL","PL/SQL","JavaScript","HTML / CSS","Tailwind CSS","Flutter / Dart","Bash"]) +
-        '<div class="muted"># Cloud y sistemas</div>' + tags(["AWS EC2","Linux","Docker","Nginx","systemd","Git / GitHub","GitHub Actions","Vercel","Netlify","Supabase"]) +
-        '<div class="muted"># Integraciones</div>' + tags(["Odoo","Holded","Mirakl","APIs REST","WordPress"]) +
-        '<div class="muted"># Seguridad</div>' + tags(["RGPD desde el diseño","fail2ban","SSH endurecido","Nmap","OverTheWire"]) +
-        '<div class="muted"># Hardware</div>' + tags(["ESP32","RFID / NFC","Fibra FTTH","CCTV","Microsoldadura","Impresión 3D"]) + '</div>'
+        '<div class="muted"># IA y agentes</div>' + tags(["Claude","Claude Code","Skills, subagentes y comandos","claude-code-templates","ChatGPT","Gemini","DeepSeek","Ingeniería de prompts","Sistemas multiagente","Hermes Agent","OpenRouter","IA conversacional","n8n","Bots de Telegram"]) +
+        '<div class="muted"># IA local y generativa</div>' + tags(["Ollama","LM Studio","Modelos según hardware","Gestión de contexto","Imagen y audio con IA","Contenido con IA"]) +
+        '<div class="muted"># Lenguajes</div>' + tags(["Python","FastAPI","C# / .NET","PHP / Laravel","SQL","PL/SQL","JavaScript","HTML / CSS","Tailwind CSS","C","Flutter / Dart"]) +
+        '<div class="muted"># Cloud y sistemas</div>' + tags(["AWS EC2","Vercel","Netlify","Supabase","nginx","Docker","Docker Compose","Virtualización","Git / GitHub","GitHub Actions","SSH","cron"]) +
+        '<div class="muted"># Linux</div>' + tags(["Ubuntu (principal)","Debian","Fedora","Arch","Mint","Kali","Parrot","Bash scripting"]) +
+        '<div class="muted"># Integraciones y ERP</div>' + tags(["Odoo","XML-RPC","JSON-RPC","APIs REST","Holded","Mirakl","WordPress"]) +
+        '<div class="muted"># Bases de datos</div>' + tags(["Oracle 21c / XE","MySQL","SQL Developer"]) +
+        '<div class="muted"># Hardware y redes</div>' + tags(["ESP32 (Arduino)","RFID / NFC","Fibra FTTH","CCTV","Montaje de equipos","Microsoldadura","Impresión 3D"]) +
+        '<div class="muted"># Seguridad y datos</div>' + tags(["RGPD desde el diseño","Pruebas en solo lectura","fail2ban","Nmap","OverTheWire"]) +
+        '<br><div class="h">habilidades</div>' + tags(["Autodidacta","Resolución de problemas","Comunicación con perfiles no técnicos","Documentación técnica","Validación médica y legal"]) + '</div>'
     },
     formacion: {
       desc: "certificados y formación",
       run: () => '<div class="block"><div class="h">certificados de profesionalidad</div>' + items([
-        "<span class=\"bright\">IFCD0111</span> · Nivel 3 · Programación en lenguajes estructurados",
-        "<span class=\"bright\">IFCT0609</span> · Nivel 3 · Programación de sistemas informáticos · 2024",
-        "<span class=\"bright\">IFCT0210</span> · Nivel 2 · Operación de sistemas informáticos · 2022",
-        "<span class=\"bright\">ELES0109</span> · Nivel 2 · Megafonía, sonorización y CCTV · 2021"
+        "<span class=\"bright\">IFCD0111</span> · Nivel 3 · Programación en lenguajes estructurados · 175 h de prácticas",
+        "<span class=\"bright\">IFCT0609</span> · Nivel 3 · 2024 · Programación de sistemas informáticos · 590 h",
+        "<span class=\"bright\">IFCT0210</span> · Nivel 2 · 2022 · Operación de sistemas informáticos · 600 h",
+        "<span class=\"bright\">ELES0109</span> · Nivel 2 · 2021 · Megafonía, sonorización y CCTV · 590 h"
       ]) + '<br><div class="h">formación</div>' + items([
-        "1.º de Bachillerato de Ciencias y Tecnología · 2016",
-        "Educación Secundaria Obligatoria · 2012",
-        "Aprendizaje autodidacta desde 2020: desarrollo, Linux, cloud e IA"
-      ]) + '</div>'
+        "1.º de Bachillerato de Ciencias y Tecnología · IES Ramón y Cajal · 2016",
+        "Educación Secundaria Obligatoria · IES Aljada, Puente Tocinos · 2012",
+        "Aprendizaje autodidacta desde 2020 · Desarrollo, Linux, AWS e IA"
+      ]) + '<br><div class="h">otra formación</div>' + items([
+        "Marketing digital y eCommerce · 80 h · FREMM · 2017",
+        "PRL en construcción · 60 h · 2017"
+      ]) + '<br><div class="h">otros datos</div>' + items(["Permisos B, A y PER · vehículo propio"]) + '</div>'
     },
     idiomas: {
       desc: "idiomas",
@@ -193,17 +203,16 @@ a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--gree
     contacto: {
       desc: "contacto",
       run: () => '<div class="block"><div class="h">contacto</div>' +
-        '<div><span class="muted">email    </span><a href="mailto:' + email() + '">' + email() + '</a></div>' +
-        '<div><span class="muted">linkedin </span><a href="' + LINKEDIN + '" target="_blank" rel="noopener">linkedin.com/in/fayçal-i-3a4752200</a></div>' +
-        '<div><span class="muted">github   </span><a href="' + GITHUB + '" target="_blank" rel="noopener">github.com/Thothalpha</a></div>' +
-        '<div><span class="muted">ubicación</span> Murcia, España</div></div>'
+        '<div><span class="muted">ubicación</span> Murcia, España</div>' +
+        '<div><span class="muted">email    </span> <a href="mailto:' + email() + '">' + email() + '</a></div>' +
+        '<div><span class="muted">linkedin </span> <a href="' + LINKEDIN + '" target="_blank" rel="noopener">linkedin.com/in/fayçal-i-3a4752200</a></div></div>'
     },
     ls: { desc: "archivos", run: () => '<div><span class="path">proyectos/</span>  about.txt  skills.json  contacto.vcf  <span class="muted">.secreto</span></div>' },
     clear: { desc: "limpia", run: () => { term.innerHTML = ""; return null; } },
   };
   const FILES = {
     "about.txt": () => C.whoami.run(),
-    "skills.json": () => '<div class="line">' + JSON.stringify({ia:["Claude Code","agentes","multiagente","modelos locales"],backend:["Python","FastAPI","C#/.NET","PHP"],cloud:["AWS","Docker","Nginx","Linux"],erp:["Odoo","Holded"],seguridad:["RGPD","fail2ban","SSH"]}, null, 2).replace(/</g,"&lt;") + '</div>',
+    "skills.json": () => '<div class="line">' + JSON.stringify({ia:["Claude","Claude Code","agentes","multiagente","modelos locales"],lenguajes:["Python","FastAPI","C#/.NET","PHP/Laravel","SQL","JavaScript","Flutter/Dart"],cloud:["AWS EC2","Docker","nginx","Linux"],erp:["Odoo","Holded","Mirakl"],seguridad:["RGPD desde el diseño","fail2ban","Nmap"]}, null, 2).replace(/</g,"&lt;") + '</div>',
     "contacto.vcf": () => C.contacto.run(),
     ".secreto": () => '<div class="ok">Si has llegado hasta aquí, hablamos el mismo idioma.</div><div>Escríbeme: <a href="mailto:' + email() + '">' + email() + '</a></div>',
   };
@@ -214,7 +223,7 @@ a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--gree
     date: () => '<div>' + new Date().toLocaleString("es-ES") + '</div>',
     pwd: () => '<div>/home/faycal/cv</div>',
     "rm -rf /": () => '<div class="err">Buen intento.</div>',
-    neofetch: () => '<div class="ascii">' + ASCII + '</div><div><span class="ok">os</span>      Ubuntu (principal)</div><div><span class="ok">rol</span>     Desarrollador de software e IA</div><div><span class="ok">shell</span>   bash</div><div><span class="ok">editor</span>  Claude Code + VS Code</div><div><span class="ok">uptime</span>  programando desde 2020</div>',
+    neofetch: () => '<div class="ascii">' + ASCII + '</div><div><span class="ok">os</span>      Ubuntu (principal)</div><div><span class="ok">rol</span>     Desarrollador de software e IA · Responsable de desarrollo</div><div><span class="ok">shell</span>   bash</div><div><span class="ok">editor</span>  Claude Code + VS Code</div><div><span class="ok">uptime</span>  programando desde 2020</div>',
   };
   const ALL = Object.keys(C).concat(["cat about.txt","cat skills.json","cat contacto.vcf"]);
 
