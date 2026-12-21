@@ -185,14 +185,33 @@
   // Expande comodines del tipo dir/* o *.md
   const expand = arg => {
     if (!arg.includes("*")) return [arg];
-    const slash = arg.lastIndexOf("/");
-    const base = slash >= 0 ? arg.slice(0, slash) || "/" : ".";
-    const pat = slash >= 0 ? arg.slice(slash + 1) : arg;
-    const node = lookup(normalize(base));
-    if (!node || node.type !== "dir") return [arg];
-    const re = new RegExp("^" + pat.split("*").map(s => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
-    const hits = names(node, pat.startsWith(".")).filter(n => re.test(n)).map(n => (slash >= 0 ? arg.slice(0, slash + 1) : "") + n);
-    return hits.length ? hits : [arg];
+    const absolute = arg.startsWith("/") || arg.startsWith("~");
+    const parts = arg.split("/");
+    let cands = [{ shown: parts[0] === "" ? "" : null, path: null }];
+    // primer segmento: «/», «~» o relativo al directorio actual
+    if (arg.startsWith("/")) cands = [{ shown: "", path: "/" }];
+    else if (parts[0] === "~") cands = [{ shown: "~", path: HOME }];
+    else cands = [{ shown: null, path: cwd }];
+    const segs = absolute ? parts.slice(1) : parts;
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i], last = i === segs.length - 1, next = [];
+      for (const c of cands) {
+        const node = lookup(c.path);
+        if (!node || node.type !== "dir" || node.locked) continue;
+        const join = n => ({ shown: c.shown === null ? n : c.shown + "/" + n, path: (c.path === "/" ? "" : c.path) + "/" + n });
+        if (seg === "" ) { if (last) next.push(c); continue; }
+        if (!seg.includes("*")) {
+          if (seg === "." || seg === "..") { next.push({ shown: c.shown === null ? seg : c.shown + "/" + seg, path: normalize(c.path + "/" + seg) }); continue; }
+          if (node.children[seg] && (last || node.children[seg].type === "dir")) next.push(join(seg));
+          continue;
+        }
+        const re = new RegExp("^" + seg.split("*").map(x => x.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
+        names(node, seg.startsWith(".")).filter(n => re.test(n) && (last || node.children[n].type === "dir")).forEach(n => next.push(join(n)));
+      }
+      cands = next;
+      if (!cands.length) return [arg];
+    }
+    return cands.map(c => c.shown === "" ? "/" : c.shown);
   };
 
   /* ---------- Comandos ---------- */
