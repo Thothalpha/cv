@@ -126,6 +126,11 @@
     '\n\n<span class="muted"># si has llegado hasta aquí: prueba también sudo, neofetch o hack</span></div>';
   const SECRETO = () => '<div class="ok">Si has llegado hasta aquí, hablamos el mismo idioma.</div><div>Escríbeme: <a href="mailto:' + email() + '">' + email() + '</a></div>';
 
+  /* ---------- Juegos ---------- */
+  const C_SOURCE = "#include <stdio.h>\n\nint main()\n{\n    int fila, columna, opcion;\n    char jugador_1[10],jugador_2[10];\n    char tablero[8][8] = {\n\n                            {' ',' ','1',' ','2',' ','3',' '},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'1','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'2','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'3','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'}\n                            };\n\ndo\n{\n    printf(\"\\n1. Un jugador VS CPU.\\n2. Dos jugadores 1 VS 1.\\n3. Salir.\\nElige una opcion: \");\n    scanf(\"%d\",&opcion);\n\n    switch(opcion)\n    {\n        case 1:// Imprimir el tablero\n\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n        case 2:     //Dos jugadores\n                    printf(\"\\nEscoge un nombre para el jugador 1:\");\n                    scanf(\"%s\",&jugador_1);\n                    printf(\"\\nEscoge un nombre para el jugador 2:\");\n                    scanf(\"%s\",&jugador_2);\n                    printf(\"\\n  | %s | VS | %s |\\n\\n\",jugador_1,jugador_2);\n\n\n                    // Imprimir el tablero\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n\n        default: printf(\"Introduzca una opcion valida\");\n    }\n}while(opcion!=3);\n\n\n\n\n}\n\n";
+  const LAUNCHER = "#!/bin/sh\n# 3 en raya · versión web del juego que programé en C mientras aprendía\n# (el código original está en 3_en_raya.c)\n# Uso: sh 3-en-raya.sh\n\nexec ./3_en_raya --modo cpu\n";
+  const GAME_FILE = HOME + "/juegos/3-en-raya.sh";
+
   const fsHome = dir({
     "about.txt": file(() => ABOUT(), 1180),
     "contacto.vcf": file(() => CONTACTO(), 240),
@@ -137,6 +142,10 @@
       Object.fromEntries(SKILLS.map(s => [s[0], file(() => '<div class="muted"># ' + s[1] + '</div>' + tags(s[2]), 180)])),
       { "habilidades.txt": file(() => '<div class="h">habilidades</div>' + tags(HABILIDADES), 140) })),
     "formacion": dir(Object.fromEntries(FORMACION.map(f => [f[0], file(() => '<div class="h">' + f[1] + '</div>' + f[2](), 260)]))),
+    "juegos": dir({
+      "3-en-raya.sh": file(() => '<div class="line">' + esc(LAUNCHER) + '</div>', LAUNCHER.length),
+      "3_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE) + '</div>', C_SOURCE.length)
+    }),
     ".bashrc": file(BASHRC, 312),
     ".secreto": file(SECRETO, 88),
     ".ssh": dir({}, { locked: true })
@@ -199,7 +208,7 @@
 
   const CMDS = {
     help: () => block('<div class="h">comandos</div>' +
-      [["ls [-a] [-l] [ruta]","lista archivos (-a muestra los ocultos)"],["cd &lt;dir&gt;","entra en un directorio (cd .. sube, cd ~ vuelve)"],["pwd","muestra dónde estás"],["cat &lt;archivo&gt;","muestra un archivo (admite comodines: cat proyectos/*)"],["tree [-a]","dibuja el árbol de directorios"],["grep -ri &lt;texto&gt;","busca en todo el CV (prueba: grep -ri python)"],["history","comandos que has usado"],["alias","atajos definidos en ~/.bashrc"],["clear","limpia la pantalla (o Ctrl+L)"]]
+      [["ls [-a] [-l] [ruta]","lista archivos (-a muestra los ocultos)"],["cd &lt;dir&gt;","entra en un directorio (cd .. sube, cd ~ vuelve)"],["pwd","muestra dónde estás"],["cat &lt;archivo&gt;","muestra un archivo (admite comodines: cat proyectos/*)"],["tree [-a]","dibuja el árbol de directorios"],["grep -ri &lt;texto&gt;","busca en todo el CV (prueba: grep -ri python)"],["sh &lt;script&gt;","ejecuta un script (prueba: sh juegos/3-en-raya.sh)"],["history","comandos que has usado"],["alias","atajos definidos en ~/.bashrc"],["clear","limpia la pantalla (o Ctrl+L)"]]
         .map(([c, d]) => '<div><span class="ok">' + c.padEnd(22, " ") + '</span><span class="muted">' + d + '</span></div>').join("") +
       '<br><div class="h">atajos</div><div>' + Object.keys(ALIASES).filter(a => a !== "ll").map(a => '<span class="ok">' + a + '</span>').join("  ") + '</div>' +
       '<div class="muted" style="margin-top:6px">Pista: no todo aparece con un simple ls. Un buen white hat sabe buscar.</div>'),
@@ -293,6 +302,14 @@
     clear: () => { term.innerHTML = ""; return null; },
     date: () => '<div>' + esc(new Date().toLocaleString("es-ES", { dateStyle: "full", timeStyle: "medium" })) + '</div>',
     uname: args => '<div>' + (args.includes("-a") ? "Linux thothalpha 6.8.0-cv #2026 SMP x86_64 GNU/Linux" : "Linux") + '</div>',
+    sh: args => {
+      if (!args.length) return '<div class="muted">sh: indica un script. Prueba: sh juegos/3-en-raya.sh</div>';
+      const abs = normalize(args[0]), node = lookup(abs);
+      if (!node) return err("sh: 0: No se puede abrir " + esc(args[0]));
+      if (node.type === "dir") return err("sh: 0: No se puede abrir " + esc(args[0]) + ": es un directorio");
+      if (abs !== GAME_FILE) return err("sh: 1: " + esc(args[0]) + ": no es un script ejecutable");
+      return startGame();
+    },
     hostname: () => '<div>' + HOST + '</div>',
     id: () => '<div>uid=1000(faycal) gid=1000(faycal) grupos=1000(faycal),27(whitehat)</div>',
     man: args => '<div class="muted">No hay entrada de manual para ' + esc(args[0] || "eso") + '. Prueba <span class="ok">help</span>.</div>',
@@ -301,9 +318,81 @@
     exit: () => '<div class="muted">No hay salida: mejor escribe <span class="ok">contacto</span>.</div>',
     neofetch: () => '<div class="ascii">' + ASCII + '</div><div><span class="ok">os</span>      Ubuntu (principal)</div><div><span class="ok">rol</span>     Desarrollador de software e IA · Responsable de desarrollo</div><div><span class="ok">shell</span>   bash</div><div><span class="ok">editor</span>  Claude Code + VS Code</div><div><span class="ok">uptime</span>  programando desde 2020</div>'
   };
+  CMDS.bash = CMDS.sh;
   ["rm", "mkdir", "touch", "mv", "cp", "rmdir", "chmod", "chown", "nano", "vim", "vi"].forEach(c => {
     CMDS[c] = args => args.join(" ") === "-rf /" ? err("Buen intento.") : err(c + ": sistema de archivos de solo lectura") + '<div class="muted">Este CV se mira, no se toca. ;)</div>';
   });
+
+  /* ---------- 3 en raya (versión web del programa en C) ---------- */
+  let game = null;
+  const LINES3 = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const winner = b => { for (const [a, c, d] of LINES3) if (b[a] !== " " && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.includes(" ") ? null : "empate"; };
+  const drawBoard = b => {
+    const cell = v => v === "X" ? '<span class="ok">X</span>' : v === "O" ? '<span class="warn">O</span>' : " ";
+    const sep = '<span class="muted">  +---+---+---+</span>';
+    const rows = [0, 1, 2].map(r => '<span class="muted">' + (r + 1) + ' |</span> ' + [0, 1, 2].map(c => cell(b[r * 3 + c])).join(' <span class="muted">|</span> ') + ' <span class="muted">|</span>');
+    return '<div class="line"><span class="muted">    1   2   3</span>\n' + sep + "\n" + rows.join("\n" + sep + "\n") + "\n" + sep + '</div>';
+  };
+  const cpuMove = b => {
+    const free = b.map((v, i) => v === " " ? i : -1).filter(i => i >= 0);
+    const tryFor = mark => { for (const i of free) { const t = b.slice(); t[i] = mark; if (winner(t) === mark) return i; } return -1; };
+    let m = tryFor("O"); if (m >= 0) return m;       // ganar
+    m = tryFor("X"); if (m >= 0) return m;           // bloquear
+    if (b[4] === " " && Math.random() < 0.85) return 4; // centro (casi siempre)
+    const corners = [0, 2, 6, 8].filter(i => b[i] === " ");
+    if (corners.length && Math.random() < 0.8) return corners[Math.floor(Math.random() * corners.length)];
+    return free[Math.floor(Math.random() * free.length)];
+  };
+  const MENU = '<div class="line">\n<span class="bright">  3 EN RAYA</span>  <span class="muted">· tú (X) contra la CPU (O)</span>\n\n1. Jugar\n2. Salir\n</div>';
+  const setGamePrompt = text => {
+    document.getElementById("pshell").hidden = !!text;
+    const g = document.getElementById("pgame");
+    g.hidden = !text; g.textContent = text || "";
+  };
+  function startGame() {
+    game = { stage: "menu", board: null, wins: 0, losses: 0, draws: 0 };
+    setGamePrompt("Elige una opcion:");
+    return MENU;
+  }
+  const n = (k, one, many) => k + " " + (k === 1 ? one : many);
+  function endGame() {
+    const score = game ? '<div class="muted">Marcador: ' + n(game.wins, "ganada", "ganadas") + ' · ' + n(game.losses, "perdida", "perdidas") + ' · ' + n(game.draws, "empate", "empates") + '</div>' : "";
+    game = null; setGamePrompt(null);
+    return score;
+  }
+  function gameInput(raw) {
+    const v = raw.trim();
+    if (game.stage === "menu") {
+      if (v === "1") {
+        game.stage = "play"; game.board = Array(9).fill(" ");
+        setGamePrompt("Tu jugada (fila columna):");
+        return drawBoard(game.board) + '<div class="muted">Escribe fila y columna, por ejemplo: 2 3</div>';
+      }
+      if (v === "2") return '<div>Hasta la próxima.</div>' + endGame();
+      return err("Introduzca una opcion valida") + MENU;
+    }
+    const m = v.match(/^([1-3])\s*[ ,.-]?\s*([1-3])$/);
+    if (!m) return err("Jugada no válida: escribe fila y columna del 1 al 3, por ejemplo 2 3");
+    const i = (+m[1] - 1) * 3 + (+m[2] - 1);
+    if (game.board[i] !== " ") return err("Esa casilla ya está ocupada.");
+    game.board[i] = "X";
+    let res = winner(game.board), html = "";
+    if (!res) {
+      const c = cpuMove(game.board);
+      game.board[c] = "O";
+      html += '<div class="muted">La CPU juega en ' + (Math.floor(c / 3) + 1) + " " + (c % 3 + 1) + '</div>';
+      res = winner(game.board);
+    }
+    html += drawBoard(game.board);
+    if (res) {
+      if (res === "X") { game.wins++; html += '<div class="ok">¡Has ganado! La CPU no lo vio venir.</div>'; }
+      else if (res === "O") { game.losses++; html += '<div class="warn">Gana la CPU. Ya sabes: a la próxima.</div>'; }
+      else { game.draws++; html += '<div class="muted">Empate. Como casi siempre en el 3 en raya bien jugado.</div>'; }
+      game.stage = "menu"; setGamePrompt("Elige una opcion:");
+      html += MENU;
+    }
+    return html;
+  }
 
   /* ---------- Salida ---------- */
   const history = []; let hIdx = 0;
@@ -336,6 +425,18 @@
     return err("bash: " + esc(name) + ": orden no encontrada") + '<div class="muted">Escribe <span class="ok">help</span> para ver los comandos.</div>';
   }
   function run(raw, fromButton) {
+    if (game && fromButton) endGame();
+    if (game) {
+      const d = document.createElement("div");
+      d.className = "line";
+      d.innerHTML = '<span class="muted"></span> <span class="cmd"></span>';
+      d.querySelector(".muted").textContent = document.getElementById("pgame").textContent;
+      d.querySelector(".cmd").textContent = raw;
+      term.appendChild(d);
+      out(gameInput(raw));
+      term.scrollTop = term.scrollHeight;
+      return;
+    }
     const cmd = raw.trim();
     echo(cmd);
     if (cmd) { history.push(cmd); hIdx = history.length; }
@@ -381,9 +482,9 @@
   input.addEventListener("keydown", e => {
     if (e.key === "ArrowUp") { if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } e.preventDefault(); }
     else if (e.key === "ArrowDown") { if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; } else { hIdx = history.length; input.value = ""; } e.preventDefault(); }
-    else if (e.key === "Tab") { e.preventDefault(); complete(); }
+    else if (e.key === "Tab") { e.preventDefault(); if (!game) complete(); }
     else if (e.key.toLowerCase() === "l" && e.ctrlKey) { e.preventDefault(); term.innerHTML = ""; }
-    else if (e.key.toLowerCase() === "c" && e.ctrlKey && !window.getSelection().toString()) { e.preventDefault(); echo(input.value + "^C"); input.value = ""; }
+    else if (e.key.toLowerCase() === "c" && e.ctrlKey && !window.getSelection().toString()) { e.preventDefault(); if (game) { out('<div class="muted">^C</div>' + endGame()); } else { echo(input.value + "^C"); } input.value = ""; term.scrollTop = term.scrollHeight; }
   });
   document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { run(b.dataset.cmd, true); input.focus({ preventScroll: true }); }));
   term.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({ preventScroll: true }); });

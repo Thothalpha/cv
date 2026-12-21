@@ -72,7 +72,7 @@ a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--gree
   <div id="term" role="log" aria-live="polite" aria-label="Salida del terminal"></div>
   <form id="form" class="sr-only-label" style="padding:0 20px 18px" autocomplete="off">
     <label for="cmdin" class="sr-only">Escribe un comando</label>
-    <div class="inputline"><span class="prompt">faycal@thothalpha</span><span class="muted">:</span><span class="path" id="ppath">~</span><span class="muted">$</span><input id="cmdin" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"></div>
+    <div class="inputline"><span id="pshell"><span class="prompt">faycal@thothalpha</span><span class="muted">:</span><span class="path" id="ppath">~</span><span class="muted">$</span></span><span id="pgame" class="warn" hidden></span><input id="cmdin" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"></div>
   </form>
 </main>
 <nav class="chips" aria-label="Comandos rápidos">
