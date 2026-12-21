@@ -276,6 +276,7 @@
     },
     pwd: () => '<div>' + cwd + '</div>',
     cd: args => {
+      if (args.length > 1) return err("bash: cd: demasiados argumentos");
       let target = args[0];
       const dash = target === "-";
       if (dash) target = prevDir;
@@ -513,7 +514,10 @@
   function exec(line) {
     const parts = tokenize(line);
     if (!parts.length) return null;
-    const name = parts[0], args = parts.slice(1);
+    const name = parts[0];
+    // como bash: los comodines se expanden antes de ejecutar la orden (salvo el patrón de grep y las órdenes de ayuda)
+    const NOGLOB = ["grep", "help", "man", "type", "alias"];
+    const args = NOGLOB.includes(name) ? parts.slice(1) : parts.slice(1).flatMap(expand);
     if (ALIASES[name] && !args.length && SECTION[name]) return SECTION[name]();
     if (ALIASES[name]) return exec(ALIASES[name] + " " + args.join(" "));
     if (CMDS[name]) return CMDS[name](args);
