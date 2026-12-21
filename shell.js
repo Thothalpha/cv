@@ -380,7 +380,6 @@
     hack: () => '<div class="warn">Iniciando ataque…</div><div class="muted">Es broma. Solo pruebo sistemas propios o con permiso por escrito.</div>',
     exit: () => '<div class="muted">No hay salida: mejor escribe <span class="ok">contacto</span>.</div>',
     neofetch: () => {
-      const TUX = ["                        ......", "                    ..::::::::::..", "                  .::::::::::::::::.", "                 ::::::::::::::::::::", "                ::::::::::::::::::::::", "               :::::'''::::::::''':::::", "               ::::'  ..::::::..  '::::", "              :::::  ::::::::::::  :::::", "              :::::  ::::::::::::  :::::", "               ::::. '::::::::::' .::::'", "               ::::::..:::::::::.::::::", "               '::::::::''''''::::::::'", "              .:::::              :::::.", "             .:::::::'''''''''''':::::::.", "            :::::::::::...  ...:::::::::::", "          .::::::::::''  ''''  ''::::::::::.", "         :::::::::::              :::::::::::", "        ::::::::::'                '::::::::::", "       ::::::::::'                  '::::::::::", "      :::::::::::                    '::::::::::", "     :::::::::::                      :::::::::::", "    :::::::::::'                      ':::::::::::", "   ::::::::::::                        ::::::::::::", "  :::::::::::::                        :::::::::::::", " ::::::::::::::                        ::::::::::::::", ":::::::::::::::                        :::::::::::::::", " ::::::':::::::                        :::::::'::::::", " '''''   ::::::                        ::::::   '''''", "         '::::::                      ::::::'", "          ::::::                      ::::::", "           ::::::                    ::::::", "            '::::.                  .::::'", "             ':::::                .::::'", "       ...'''''''''''':..    ..:''''''''''''...", "     .''                ''..''                ''.", "    :'                    :                     ':", "    '.                    :.                    .'", "     ':.  .     .       ..'':.  .          .  .:'", "        '':.....:....:''      '':....:.....:''"].map(esc);
       const up = Math.floor((Date.now() - T0) / 1000), mins = Math.floor(up / 60);
       const fsCount = (() => { let n = 0; walk(fsRoot, "", () => n++); return n; })();
       const k = (key, val) => '<span class="ok">' + key + '</span>: ' + val;
@@ -403,7 +402,7 @@
         ["#000000", "#e5484d", "#3ee67a", "#f5b942", "#6fb7ff", "#b07cff", "#3fd0c9", "#cfdfd3"].map(c => '<span style="background:' + c + '">   </span>').join(""),
         ["#4b5a50", "#ff6b6f", "#7dffaa", "#ffd27a", "#9fd0ff", "#cfa8ff", "#7ff0ea", "#ffffff"].map(c => '<span style="background:' + c + '">   </span>').join("")
       ];
-      return '<div class="neo"><div class="tux" aria-hidden="true">' + TUX.join("\n") + '</div><div class="neo-info">' + info.join("\n") + '</div></div>';
+      return '<div class="neo"><img class="neo-logo" src="babuino.webp" width="280" height="280" alt="Babuino rugiendo en la selva, en tonos verdes y con un borde circular de caracteres de terminal"><div class="neo-info">' + info.join("\n") + '</div></div>';
     },
   };
   CMDS.bash = CMDS.sh;
