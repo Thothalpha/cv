@@ -9,6 +9,9 @@
   const USER = "faycal", HOST = "thothalpha", HOME = "/home/faycal";
   const mailUser = "dragocapital", mailDomain = "protonmail.com";
   const email = () => mailUser + "@" + mailDomain;
+  const SUBJ = "Contacto desde tu CV";
+  const mailto = () => "mailto:" + email() + "?subject=" + encodeURIComponent(SUBJ);
+  const MAIL_OPTS = () => ' <span class="muted">[</span><a href="https://mail.google.com/mail/?view=cm&fs=1&to=' + email() + '&su=' + encodeURIComponent(SUBJ) + '" target="_blank" rel="noopener">gmail</a><span class="muted">] [</span><a href="https://outlook.live.com/mail/0/deeplink/compose?to=' + email() + '&subject=' + encodeURIComponent(SUBJ) + '" target="_blank" rel="noopener">outlook</a><span class="muted">] [</span><a href="#" data-copy="mail">copiar</a><span class="muted">]</span>';
   const LINKEDIN = "https://www.linkedin.com/in/fay%C3%A7al-i-3a4752200/";
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const tags = list => list.map(t => '<span class="tag">' + t + '</span>').join("");
@@ -93,7 +96,7 @@
   const IDIOMAS = () => '<div class="h">idiomas</div>' + items(["Español · nativo","Árabe · nativo","Inglés · básico-intermedio","Francés · básico-intermedio"]);
   const CONTACTO = () => '<div class="h">contacto</div>' +
     '<div><span class="muted">ubicación</span> Murcia, España</div>' +
-    '<div><span class="muted">email    </span> <a href="mailto:' + email() + '">' + email() + '</a></div>' +
+    '<div><span class="muted">email    </span> <a href="' + mailto() + '">' + email() + '</a>' + MAIL_OPTS() + '</div>' +
     '<div><span class="muted">linkedin </span> <a href="' + LINKEDIN + '" target="_blank" rel="noopener">linkedin.com/in/fayçal-i-3a4752200</a></div>';
 
   /* ---------- Alias (lo que ejecutan los botones) ---------- */
@@ -124,7 +127,7 @@
   const BASHRC = () => '<div class="line"><span class="muted"># ~/.bashrc · alias del CV</span>\n' +
     Object.entries(ALIASES).map(([a, c]) => '<span class="ok">alias</span> ' + a + "='" + esc(c) + "'").join("\n") +
     '\n\n<span class="muted"># si has llegado hasta aquí: prueba también sudo, neofetch o hack</span></div>';
-  const SECRETO = () => '<div class="ok">Si has llegado hasta aquí, hablamos el mismo idioma.</div><div>Escríbeme: <a href="mailto:' + email() + '">' + email() + '</a></div>';
+  const SECRETO = () => '<div class="ok">Si has llegado hasta aquí, hablamos el mismo idioma.</div><div>Escríbeme: <a href="' + mailto() + '">' + email() + '</a>' + MAIL_OPTS() + '</div>';
 
   /* ---------- Juegos ---------- */
   const C_SOURCE = "#include <stdio.h>\n\nint main()\n{\n    int fila, columna, opcion;\n    char jugador_1[10],jugador_2[10];\n    char tablero[8][8] = {\n\n                            {' ',' ','1',' ','2',' ','3',' '},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'1','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'2','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'3','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'}\n                            };\n\ndo\n{\n    printf(\"\\n1. Un jugador VS CPU.\\n2. Dos jugadores 1 VS 1.\\n3. Salir.\\nElige una opcion: \");\n    scanf(\"%d\",&opcion);\n\n    switch(opcion)\n    {\n        case 1:// Imprimir el tablero\n\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n        case 2:     //Dos jugadores\n                    printf(\"\\nEscoge un nombre para el jugador 1:\");\n                    scanf(\"%s\",&jugador_1);\n                    printf(\"\\nEscoge un nombre para el jugador 2:\");\n                    scanf(\"%s\",&jugador_2);\n                    printf(\"\\n  | %s | VS | %s |\\n\\n\",jugador_1,jugador_2);\n\n\n                    // Imprimir el tablero\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n\n        default: printf(\"Introduzca una opcion valida\");\n    }\n}while(opcion!=3);\n\n\n\n\n}\n\n";
@@ -525,6 +528,14 @@
     else if (e.key.toLowerCase() === "c" && e.ctrlKey && !window.getSelection().toString()) { e.preventDefault(); if (game) { out('<div class="muted">^C</div>' + endGame()); } else { echo(input.value + "^C"); } input.value = ""; term.scrollTop = term.scrollHeight; }
   });
   document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { run(b.dataset.cmd, true); input.focus({ preventScroll: true }); }));
+  term.addEventListener("click", e => {
+    const c = e.target.closest("[data-copy]");
+    if (!c) return;
+    e.preventDefault();
+    const done = () => { c.textContent = "copiado"; setTimeout(() => { c.textContent = "copiar"; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(email()).then(done, () => { c.textContent = email(); });
+    else c.textContent = email();
+  });
   term.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({ preventScroll: true }); });
 
   /* ---------- Arranque ---------- */
