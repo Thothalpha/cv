@@ -206,12 +206,50 @@
     });
   };
 
+  const HELP = [
+    ["alias", "alias [nombre ...]", "Muestra los alias definidos en ~/.bashrc."],
+    ["cat", "cat [archivo ...]", "Muestra el contenido de los archivos. Admite comodines, por ejemplo: cat proyectos/*"],
+    ["cd", "cd [-] [dir]", "Cambia el directorio de trabajo. «cd ..» sube un nivel, «cd» o «cd ~» vuelve a la carpeta personal y «cd -» al directorio anterior."],
+    ["clear", "clear", "Limpia la pantalla. También con Ctrl+L."],
+    ["date", "date", "Muestra la fecha y la hora."],
+    ["echo", "echo [arg ...]", "Escribe los argumentos. Expande $USER, $HOME y $PWD."],
+    ["exit", "exit", "Sale del shell."],
+    ["grep", "grep [-ir] patrón [ruta]", "Busca un patrón. -i ignora mayúsculas y minúsculas; -r busca dentro de directorios."],
+    ["help", "help [orden ...]", "Muestra información sobre las órdenes."],
+    ["history", "history", "Muestra el historial de órdenes."],
+    ["hostname", "hostname", "Muestra el nombre del equipo."],
+    ["id", "id", "Muestra la identidad del usuario."],
+    ["ls", "ls [-al] [archivo ...]", "Lista el contenido de un directorio. -a incluye los archivos ocultos; -l usa el formato largo."],
+    ["man", "man [orden]", "Muestra la página de manual de una orden."],
+    ["pwd", "pwd", "Muestra el directorio de trabajo actual."],
+    ["sh", "sh [archivo]", "Ejecuta un script del shell."],
+    ["tree", "tree [-a] [dir]", "Dibuja el árbol de directorios. -a incluye los ocultos."],
+    ["type", "type nombre [nombre ...]", "Indica cómo se interpretaría cada nombre usado como orden."],
+    ["uname", "uname [-a]", "Muestra información del sistema."]
+  ];
+
   const CMDS = {
-    help: () => block('<div class="h">comandos</div>' +
-      [["ls [-a] [-l] [ruta]","lista archivos (-a muestra los ocultos)"],["cd &lt;dir&gt;","entra en un directorio (cd .. sube, cd ~ vuelve)"],["pwd","muestra dónde estás"],["cat &lt;archivo&gt;","muestra un archivo (admite comodines: cat proyectos/*)"],["tree [-a]","dibuja el árbol de directorios"],["grep -ri &lt;texto&gt;","busca en todo el CV (prueba: grep -ri python)"],["sh &lt;script&gt;","ejecuta un script (prueba: sh juegos/3-en-raya.sh)"],["history","comandos que has usado"],["alias","atajos definidos en ~/.bashrc"],["clear","limpia la pantalla (o Ctrl+L)"]]
-        .map(([c, d]) => '<div><span class="ok">' + c.padEnd(22, " ") + '</span><span class="muted">' + d + '</span></div>').join("") +
-      '<br><div class="h">atajos</div><div>' + Object.keys(ALIASES).filter(a => a !== "ll").map(a => '<span class="ok">' + a + '</span>').join("  ") + '</div>' +
-      '<div class="muted" style="margin-top:6px">Pista: no todo aparece con un simple ls. Un buen white hat sabe buscar.</div>'),
+    help: args => {
+      if (args.length) return args.map(a => {
+        const h = HELP.find(([n]) => n === a);
+        return h ? '<div class="line">' + esc(a + ": " + h[1]) + "\n    " + esc(h[2]) + '</div>'
+          : err("bash: help: no hay temas de ayuda que coincidan con `" + esc(a) + "'. Pruebe `help help' o `man -k " + esc(a) + "'.");
+      }).join("");
+      const syn = HELP.map(h => h[1]);
+      const cw = (() => { const m = document.createElement("span"); m.textContent = "0".repeat(20); m.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; term.appendChild(m); const w = m.getBoundingClientRect().width / 20; m.remove(); return w || 8; })();
+      const cols = Math.floor((term.clientWidth - 32) / cw);
+      const W = 37, two = cols >= W * 2 + 1;
+      const fit = t => t.length > W - 2 ? t.slice(0, W - 3) + ">" : t;
+      let body;
+      if (two) {
+        const half = Math.ceil(syn.length / 2);
+        body = syn.slice(0, half).map((t, i) => " " + fit(t).padEnd(W, " ") + (syn[i + half] ? " " + fit(syn[i + half]) : "")).join("\n");
+      } else body = syn.map(t => " " + t).join("\n");
+      return '<div class="line" style="white-space:pre;overflow-x:auto">' + esc(
+        "GNU bash, versión 5.2.21(1)-release (x86_64-pc-linux-gnu)\n" +
+        "Estas órdenes del shell están definidas internamente. Teclee `help' para ver esta lista.\n" +
+        "Teclee `help nombre' para saber más sobre la función `nombre'.\n\n") + body + '</div>';
+    },
     pwd: () => '<div>' + cwd + '</div>',
     cd: args => {
       let target = args[0];
