@@ -157,6 +157,7 @@
   const fsRoot = dir({ home: dir({ faycal: fsHome }) });
 
   let cwd = HOME, prevDir = HOME;
+  const T0 = Date.now();
   const pretty = p => p === HOME ? "~" : p.startsWith(HOME + "/") ? "~" + p.slice(HOME.length) : p;
   const normalize = (path) => {
     if (!path || path === "~") return HOME;
@@ -358,7 +359,44 @@
     sudo: () => err("[sudo] permiso denegado.") + '<div class="muted">Este sistema es white hat: aquí no se escalan privilegios sin autorización. ;)</div>',
     hack: () => '<div class="warn">Iniciando ataque…</div><div class="muted">Es broma. Solo pruebo sistemas propios o con permiso por escrito.</div>',
     exit: () => '<div class="muted">No hay salida: mejor escribe <span class="ok">contacto</span>.</div>',
-    neofetch: () => '<div class="ascii">' + ASCII + '</div><div><span class="ok">os</span>      Ubuntu (principal)</div><div><span class="ok">rol</span>     Desarrollador de software e IA · Responsable de desarrollo</div><div><span class="ok">shell</span>   bash</div><div><span class="ok">editor</span>  Claude Code + VS Code</div><div><span class="ok">uptime</span>  programando desde 2020</div>'
+    neofetch: () => {
+      const g = t => '<span class="tx-g">' + t + '</span>', w = t => '<span class="tx-w">' + t + '</span>', y = t => '<span class="tx-y">' + t + '</span>';
+      const TUX = [
+        "",
+        "      " + g(".--."),
+        "     " + g("|") + w("o") + y("_") + w("o") + g(" |"),
+        "     " + g("|") + y(":_/") + g(" |"),
+        "    " + g("//") + w("   ") + g("\\ \\"),
+        "   " + g("(|") + w("     ") + g("| )"),
+        "  " + g("/'") + w("\\_   _/") + g("`\\"),
+        "  " + y("\\___)") + g("=") + y("(___/"),
+        "",
+        '<span class="muted">   ¡Hola, mundo!</span>'
+      ];
+      const up = Math.floor((Date.now() - T0) / 1000), mins = Math.floor(up / 60);
+      const fsCount = (() => { let n = 0; walk(fsRoot, "", () => n++); return n; })();
+      const k = (key, val) => '<span class="ok">' + key + '</span>: ' + val;
+      const info = [
+        '<span class="ok">' + USER + '</span>@<span class="ok">' + HOST + '</span>',
+        "-".repeat((USER + HOST).length + 1),
+        k("OS", "Ubuntu 24.04 LTS x86_64"),
+        k("Host", "CV interactivo v2.0"),
+        k("Kernel", "6.8.0-cv"),
+        k("Uptime", mins ? mins + (mins === 1 ? " min" : " mins") : up + " s"),
+        k("Packages", fsCount + " (cv)"),
+        k("Shell", "bash 5.2.21"),
+        k("Resolution", screen.ownerDocument.defaultView.screen.width + "x" + screen.ownerDocument.defaultView.screen.height),
+        k("WM", "Hyprland"),
+        k("Terminal", "thothalpha.github.io/cv"),
+        k("Rol", "Desarrollador de software e IA"),
+        k("Editor", "Claude Code + VS Code"),
+        k("Programando", "desde 2020"),
+        "",
+        ["#000000", "#e5484d", "#3ee67a", "#f5b942", "#6fb7ff", "#b07cff", "#3fd0c9", "#cfdfd3"].map(c => '<span style="background:' + c + '">   </span>').join(""),
+        ["#4b5a50", "#ff6b6f", "#7dffaa", "#ffd27a", "#9fd0ff", "#cfa8ff", "#7ff0ea", "#ffffff"].map(c => '<span style="background:' + c + '">   </span>').join("")
+      ];
+      return '<div class="neo"><div class="tux" aria-hidden="true">' + TUX.join("\n") + '</div><div class="neo-info">' + info.join("\n") + '</div></div>';
+    },
   };
   CMDS.bash = CMDS.sh;
   ["rm", "mkdir", "touch", "mv", "cp", "rmdir", "chmod", "chown", "nano", "vim", "vi"].forEach(c => {
@@ -551,16 +589,15 @@
   screen.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({ preventScroll: true }); });
 
   /* ---------- Banner (se dibuja en streaming, estilo imagen a ASCII) ---------- */
-  const BANNER = [" ----------------     .------    .:.---.         -----:     .-:////:-.             ------`        `-----", "`dooooooooooooood-   `dsoooohs   .dhoosd:       shooomo  -osssoooooossso.         yyoooosd`       /hoosd", "`h/++ssoooooooooh.   hs//so+/d/    sh//+do    `hh+/od/ `yhs++sssoooss++shs       od/+os//yy       /y/++h", "`h++/d-             oh/+smd+++m.    +do/+hy  .dy//yd- `dy//sh+.    .+ds++hh     -m+++dmo+/d+      /h/+oh", "`h++/d-            :m/++m`+h/+od     :ds//yh/ds/+hy`  sy/+od`        -s+o+y.   `mo+/d/.m+++m-     /h/+oh", "`h+++soooooooo+s/ .m++/d+  do+/yy     `hh+/sho/+do    d++/h/                   hy/+sh  sh/+om`    /h/+oh", "`h++++osssssssod+ ds++sh   -m++/d+      sd++/+od/     d++/h:                  od/++m.   ds+/yh    /h/+oh", "`h++/h/--------- oh/+/ys++++yo+++m-      +h/++d-      hs/+sh         `+//:+` :m+++oy++++ss/+/do   /h/+oh", "`h++/d.         :m/++ooossssos+++od      .h/++h       -mo//yy-      -hyo+ym``mo++ooossssooo+++m:  /h/+oh", "`h++/h-        .m++/yy-------:d++/yy     -h/++h        -dyo/oyso+/osyo/+yh. hs/+od--------hs/+od` /y/++h+++++++++o`", "`doo+m-       `dy+osd         +d+o+mo    -d+ood          +yysoo+ooooosyy/  sd+oom-        .moo+yd /d+ooossssssssom.", " +///+`       .+///+.          /////+    `+////            .:/+hoyhs/:.    +///+:          :+///o`.+/////////////+`", "                                                               oohyyo", "                                                              /sohyyy", "                                                              -+//:-"];
-  const BANNER_S = ["://+++++- `+:+: -o//   `+/+ .:++++:`    :/:+`   :/+`", "+os/:::/- ooyos` +so+ .sos.+sso//oss/  .soyoo   +os`", "/os-`.`. /so/oos  :sooooo`-so/    ::/  soo/os/  /os`", "/oooooos:s+s`+oo/  -s+oo  /os.        /oo+`s+y. +os`", "/+s`    s+ooooo+s.  /os`  .soo. `-oso.s+ooooo+s /os.", "+os`   +ss:   .sos  /ss`   .+osooso+`sos.   /ss//sooooos`", "```    ```     ``.  ```      `.sho   .``     .``````````", "                              `+o:"];
-  const pickBanner = () => (term.clientWidth || screen.clientWidth) < 560 ? BANNER_S : BANNER;
-  let BW = Math.max(...BANNER.map(l => l.length));
+    const BANNER_S = ["://+++++- `+:+: -o//   `+/+ .:++++:`    :/:+`   :/+`", "+os/:::/- ooyos` +so+ .sos.+sso//oss/  .soyoo   +os`", "/os-`.`. /so/oos  :sooooo`-so/    ::/  soo/os/  /os`", "/oooooos:s+s`+oo/  -s+oo  /os.        /oo+`s+y. +os`", "/+s`    s+ooooo+s.  /os`  .soo. `-oso.s+ooooo+s /os.", "+os`   +ss:   .sos  /ss`   .+osooso+`sos.   /ss//sooooos`", "```    ```     ``.  ```      `.sho   .``     .``````````", "                              `+o:"];
+  const pickBanner = () => BANNER_S;
+  let BW = Math.max(...BANNER_S.map(l => l.length));
   const fitBanner = el => {
     const art = pickBanner(); BW = Math.max(...art.map(l => l.length));
     if (el.dataset.done) el.innerHTML = art.map(l => rowHtml(l, l.length)).join("\n");
     const probe = document.createElement("span"); probe.textContent = "0".repeat(50); probe.style.cssText = "position:absolute;visibility:hidden;font-size:10px;white-space:pre";
     el.appendChild(probe); const cw = probe.getBoundingClientRect().width / 50; probe.remove();
-    el.style.fontSize = Math.min(14, (term.clientWidth || screen.clientWidth - 40) / (BW * cw / 10)).toFixed(2) + "px";
+    el.style.fontSize = Math.min(12, (term.clientWidth || screen.clientWidth - 40) / (BW * cw / 10)).toFixed(2) + "px";
   };
   const colAt = x => { const t = x / BW; return "hsl(" + Math.round(145 + t * 125) + " 78% " + Math.round(58 + 8 * Math.sin(t * Math.PI)) + "%)"; };
   const rowHtml = (line, n) => {
@@ -586,7 +623,7 @@
       for (const line of art) { html.push(rowHtml(line, left)); left -= line.length; if (left <= 0) break; }
       el.innerHTML = html.join("\n") + (k < total ? '<span class="k">▌</span>' : "");
       screen.scrollTop = screen.scrollHeight;
-      if (k < total) { k += art === BANNER ? 16 : 8; requestAnimationFrame(step); } else { el.dataset.done = "1"; done && done(); }
+      if (k < total) { k += 7; requestAnimationFrame(step); } else { el.dataset.done = "1"; done && done(); }
     };
     step();
   }
