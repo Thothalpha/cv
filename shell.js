@@ -360,19 +360,7 @@
     hack: () => '<div class="warn">Iniciando ataque…</div><div class="muted">Es broma. Solo pruebo sistemas propios o con permiso por escrito.</div>',
     exit: () => '<div class="muted">No hay salida: mejor escribe <span class="ok">contacto</span>.</div>',
     neofetch: () => {
-      const g = t => '<span class="tx-g">' + t + '</span>', w = t => '<span class="tx-w">' + t + '</span>', y = t => '<span class="tx-y">' + t + '</span>';
-      const TUX = [
-        "",
-        "      " + g(".--."),
-        "     " + g("|") + w("o") + y("_") + w("o") + g(" |"),
-        "     " + g("|") + y(":_/") + g(" |"),
-        "    " + g("//") + w("   ") + g("\\ \\"),
-        "   " + g("(|") + w("     ") + g("| )"),
-        "  " + g("/'") + w("\\_   _/") + g("`\\"),
-        "  " + y("\\___)") + g("=") + y("(___/"),
-        "",
-        '<span class="muted">   ¡Hola, mundo!</span>'
-      ];
+      const TUX = ["                -+syhhys+-`", "             -smNMMMMMMMMNms-", "           `sNMMMMMMNNMMMMMMNs`", "          .dMNNNs//yNNh//sNNNMd-", "         `dMNNNo ./-//-/. +NNNMd.", "         sMNNNN/ sMs--oMy /NNNNMs", "        `dMNNNd/.-/://:/-./hNNNMd`", "        .mMNNNo/o+/++++/+o/oNNNNm.", "        `dMNNNo/shhhhhhhhs/oNNNMd`", "         sMNNMy//+osyyso+//yMNNMs", "      :./mNNNh//////////////hNNNm/.:", "     :NmNMNMh////////////////hMNMNmN:", "    `dMNNNNm+////////////////+mNNNNMd`", "    sMNNNNMh//////////////////hMNNNNMs", "   /NNNNNNNs//////////////////sNNNNNNN/", "  .mMNNNNNNo//////////////////oNNNNNNMm.", "  yMNNNNNNNs//////////////////sNNNNNNNMh", " +MNNMNNNNMy//////////////////yMNNNNMNNMo", ":NNNNhNNNNMm+////////////////+mMNNNNhNNNN:", ":mMN+ +MNNNMh////////////////yNNNNM+ +NMm:", " .s-   /NMNNNy//////////////yNNNMN/   -s.", "        .sNNMMh+//////////+hMMNNy.", "         .+dmmmds+//////+sdmmmd+.", "      -oyhhyyyyhhhyyhhyyhhhyyyyhhyo-", "      +ddhhhhhhhhhhy//yhhhhhhhhhhddo", "       .:+ossssoo/-`  `-/oosssso+:."].map(esc);
       const up = Math.floor((Date.now() - T0) / 1000), mins = Math.floor(up / 60);
       const fsCount = (() => { let n = 0; walk(fsRoot, "", () => n++); return n; })();
       const k = (key, val) => '<span class="ok">' + key + '</span>: ' + val;
@@ -599,7 +587,7 @@
     el.appendChild(probe); const cw = probe.getBoundingClientRect().width / 50; probe.remove();
     el.style.fontSize = Math.min(12, (term.clientWidth || screen.clientWidth - 40) / (BW * cw / 10)).toFixed(2) + "px";
   };
-  const colAt = x => { const t = x / BW; return "hsl(" + Math.round(145 + t * 125) + " 78% " + Math.round(58 + 8 * Math.sin(t * Math.PI)) + "%)"; };
+  const colAt = () => "var(--green)";
   const rowHtml = (line, n) => {
     let html = "", cur = -1, buf = "";
     const flush = () => { if (buf) html += cur < 0 ? buf : '<span style="color:' + colAt(cur * 6) + '">' + esc(buf) + "</span>"; buf = ""; };
