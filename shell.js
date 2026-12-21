@@ -1,6 +1,7 @@
 (() => {
   "use strict";
-  const term = document.getElementById("term");
+  let term = document.getElementById("term1");
+  const screen = document.getElementById("screen");
   const input = document.getElementById("cmdin");
   const form = document.getElementById("form");
   const promptPath = document.getElementById("ppath");
@@ -372,7 +373,6 @@
     cpuEl.textContent = game ? 18 + Math.floor(Math.random() * 10) : 3 + Math.floor(Math.random() * 7);
   };
   setInterval(tick, 2000); setTimeout(tick, 0);
-  const setWorkspace = n => [1, 2, 3].forEach(i => document.getElementById("ws" + i).classList.toggle("on", i === n));
 
   /* ---------- 3 en raya (versión web del programa en C) ---------- */
   let game = null;
@@ -396,7 +396,6 @@
   };
   const MENU = '<div class="line">\n<span class="bright">  3 EN RAYA</span>  <span class="muted">· tú (X) contra la CPU (O)</span>\n\n1. Jugar\n2. Salir\n</div>';
   const setGamePrompt = text => {
-    setWorkspace(text ? 3 : 2);
     if (text) titleBar.textContent = "sh 3-en-raya.sh — " + USER + "@" + HOST; else setPrompt();
     document.getElementById("pshell").hidden = !!text;
     const g = document.getElementById("pgame");
@@ -448,7 +447,7 @@
   }
 
   /* ---------- Salida ---------- */
-  const history = []; let hIdx = 0;
+  let history = []; let hIdx = 0;
   function echo(cmd) {
     const d = document.createElement("div");
     d.className = "line";
@@ -487,7 +486,7 @@
       d.querySelector(".cmd").textContent = raw;
       term.appendChild(d);
       out(gameInput(raw));
-      term.scrollTop = term.scrollHeight;
+      screen.scrollTop = screen.scrollHeight;
       return;
     }
     const cmd = raw.trim();
@@ -496,7 +495,7 @@
     if (cmd === "rm -rf /" || cmd === "sudo rm -rf /") out(err("Buen intento."));
     else if (fromButton && SECTION[cmd]) out(SECTION[cmd]());
     else out(exec(cmd));
-    term.scrollTop = term.scrollHeight;
+    screen.scrollTop = screen.scrollHeight;
   }
 
   /* ---------- Entrada: historial y autocompletado ---------- */
@@ -528,19 +527,20 @@
     if (common.length > last.length) { parts[parts.length - 1] = common; input.value = parts.join(" "); return; }
     echo(v);
     out('<div class="muted">' + options.map(o => esc(o.replace(/^.*\/(?=.)/, ""))).join("   ") + '</div>');
-    term.scrollTop = term.scrollHeight;
+    screen.scrollTop = screen.scrollHeight;
   };
 
   form.addEventListener("submit", e => { e.preventDefault(); const v = input.value; input.value = ""; run(v); });
   input.addEventListener("keydown", e => {
+    if (e.altKey && /^[123]$/.test(e.key)) { e.preventDefault(); switchWs(+e.key); return; }
     if (e.key === "ArrowUp") { if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } e.preventDefault(); }
     else if (e.key === "ArrowDown") { if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; } else { hIdx = history.length; input.value = ""; } e.preventDefault(); }
     else if (e.key === "Tab") { e.preventDefault(); if (!game) complete(); }
     else if (e.key.toLowerCase() === "l" && e.ctrlKey) { e.preventDefault(); term.innerHTML = ""; }
-    else if (e.key.toLowerCase() === "c" && e.ctrlKey && !window.getSelection().toString()) { e.preventDefault(); if (game) { out('<div class="muted">^C</div>' + endGame()); } else { echo(input.value + "^C"); } input.value = ""; term.scrollTop = term.scrollHeight; }
+    else if (e.key.toLowerCase() === "c" && e.ctrlKey && !window.getSelection().toString()) { e.preventDefault(); if (game) { out('<div class="muted">^C</div>' + endGame()); } else { echo(input.value + "^C"); } input.value = ""; screen.scrollTop = screen.scrollHeight; }
   });
   document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { run(b.dataset.cmd, true); input.focus({ preventScroll: true }); }));
-  term.addEventListener("click", e => {
+  screen.addEventListener("click", e => {
     const c = e.target.closest("[data-copy]");
     if (!c) return;
     e.preventDefault();
@@ -548,23 +548,87 @@
     if (navigator.clipboard) navigator.clipboard.writeText(email()).then(done, () => { c.textContent = email(); });
     else c.textContent = email();
   });
-  term.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({ preventScroll: true }); });
+  screen.addEventListener("click", () => { if (!window.getSelection().toString()) input.focus({ preventScroll: true }); });
+
+  /* ---------- Banner (se dibuja en streaming, estilo imagen a ASCII) ---------- */
+  const BANNER = [" ----------------     .------    .:.---.         -----:     .-:////:-.             ------`        `-----", "`dooooooooooooood-   `dsoooohs   .dhoosd:       shooomo  -osssoooooossso.         yyoooosd`       /hoosd", "`h/++ssoooooooooh.   hs//so+/d/    sh//+do    `hh+/od/ `yhs++sssoooss++shs       od/+os//yy       /y/++h", "`h++/d-             oh/+smd+++m.    +do/+hy  .dy//yd- `dy//sh+.    .+ds++hh     -m+++dmo+/d+      /h/+oh", "`h++/d-            :m/++m`+h/+od     :ds//yh/ds/+hy`  sy/+od`        -s+o+y.   `mo+/d/.m+++m-     /h/+oh", "`h+++soooooooo+s/ .m++/d+  do+/yy     `hh+/sho/+do    d++/h/                   hy/+sh  sh/+om`    /h/+oh", "`h++++osssssssod+ ds++sh   -m++/d+      sd++/+od/     d++/h:                  od/++m.   ds+/yh    /h/+oh", "`h++/h/--------- oh/+/ys++++yo+++m-      +h/++d-      hs/+sh         `+//:+` :m+++oy++++ss/+/do   /h/+oh", "`h++/d.         :m/++ooossssos+++od      .h/++h       -mo//yy-      -hyo+ym``mo++ooossssooo+++m:  /h/+oh", "`h++/h-        .m++/yy-------:d++/yy     -h/++h        -dyo/oyso+/osyo/+yh. hs/+od--------hs/+od` /y/++h+++++++++o`", "`doo+m-       `dy+osd         +d+o+mo    -d+ood          +yysoo+ooooosyy/  sd+oom-        .moo+yd /d+ooossssssssom.", " +///+`       .+///+.          /////+    `+////            .:/+hoyhs/:.    +///+:          :+///o`.+/////////////+`", "                                                               oohyyo", "                                                              /sohyyy", "                                                              -+//:-"];
+  const BANNER_S = ["://+++++- `+:+: -o//   `+/+ .:++++:`    :/:+`   :/+`", "+os/:::/- ooyos` +so+ .sos.+sso//oss/  .soyoo   +os`", "/os-`.`. /so/oos  :sooooo`-so/    ::/  soo/os/  /os`", "/oooooos:s+s`+oo/  -s+oo  /os.        /oo+`s+y. +os`", "/+s`    s+ooooo+s.  /os`  .soo. `-oso.s+ooooo+s /os.", "+os`   +ss:   .sos  /ss`   .+osooso+`sos.   /ss//sooooos`", "```    ```     ``.  ```      `.sho   .``     .``````````", "                              `+o:"];
+  const pickBanner = () => (term.clientWidth || screen.clientWidth) < 560 ? BANNER_S : BANNER;
+  let BW = Math.max(...BANNER.map(l => l.length));
+  const fitBanner = el => {
+    const art = pickBanner(); BW = Math.max(...art.map(l => l.length));
+    if (el.dataset.done) el.innerHTML = art.map(l => rowHtml(l, l.length)).join("\n");
+    const probe = document.createElement("span"); probe.textContent = "0".repeat(50); probe.style.cssText = "position:absolute;visibility:hidden;font-size:10px;white-space:pre";
+    el.appendChild(probe); const cw = probe.getBoundingClientRect().width / 50; probe.remove();
+    el.style.fontSize = Math.min(14, (term.clientWidth || screen.clientWidth - 40) / (BW * cw / 10)).toFixed(2) + "px";
+  };
+  const colAt = x => { const t = x / BW; return "hsl(" + Math.round(145 + t * 125) + " 78% " + Math.round(58 + 8 * Math.sin(t * Math.PI)) + "%)"; };
+  const rowHtml = (line, n) => {
+    let html = "", cur = -1, buf = "";
+    const flush = () => { if (buf) html += cur < 0 ? buf : '<span style="color:' + colAt(cur * 6) + '">' + esc(buf) + "</span>"; buf = ""; };
+    for (let x = 0; x < Math.min(n, line.length); x++) {
+      const b = line[x] === " " ? -1 : Math.floor(x / 6);
+      if (b !== cur) { flush(); cur = b; }
+      buf += line[x];
+    }
+    flush();
+    return html;
+  };
+  function drawBanner(done) {
+    const el = document.createElement("div");
+    el.className = "banner"; el.setAttribute("aria-label", "FAYÇAL"); el.setAttribute("role", "img");
+    term.appendChild(el); fitBanner(el);
+    const art = pickBanner();
+    const total = art.reduce((a, l) => a + l.length, 0);
+    let k = reduced ? total : 0;
+    const step = () => {
+      let left = k, html = [];
+      for (const line of art) { html.push(rowHtml(line, left)); left -= line.length; if (left <= 0) break; }
+      el.innerHTML = html.join("\n") + (k < total ? '<span class="k">▌</span>' : "");
+      screen.scrollTop = screen.scrollHeight;
+      if (k < total) { k += art === BANNER ? 16 : 8; requestAnimationFrame(step); } else { el.dataset.done = "1"; done && done(); }
+    };
+    step();
+  }
+  window.addEventListener("resize", () => document.querySelectorAll(".banner").forEach(fitBanner));
+
+  /* ---------- Espacios de trabajo 1 · 2 · 3 ---------- */
+  const spaces = { 1: null, 2: null, 3: null };
+  let current = 1, booting = true, pendingWs = null;
+  function switchWs(n) {
+    if (n === current) return;
+    if (booting) { pendingWs = n; return; }
+    spaces[current] = { cwd, prevDir, history, hIdx, game, value: input.value, scroll: screen.scrollTop };
+    term.hidden = true;
+    current = n;
+    term = document.getElementById("term" + n);
+    term.hidden = false;
+    const st = spaces[n] || { cwd: HOME, prevDir: HOME, history: [], hIdx: 0, game: null, value: "", scroll: 0 };
+    cwd = st.cwd; prevDir = st.prevDir; history = st.history; hIdx = st.hIdx; game = st.game; input.value = st.value;
+    [1, 2, 3].forEach(i => { const b = document.getElementById("ws" + i); b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); });
+    if (game) setGamePrompt(game.stage === "menu" ? "Elige una opcion:" : "Tu jugada (fila columna):"); else { setGamePrompt(null); setPrompt(); }
+    screen.scrollTop = st.scroll;
+    input.focus({ preventScroll: true });
+  }
+  document.querySelectorAll(".wsbar .ws").forEach(b => b.addEventListener("click", () => switchWs(+b.dataset.ws)));
 
   /* ---------- Arranque ---------- */
   setPrompt();
   const boot = [
-    '<div class="ascii" aria-hidden="true">' + ASCII + '</div>',
     '<div class="muted">CV interactivo · v2.0 · escrito a mano, sin frameworks</div>',
     '<div class="ok">[ ok ] montando /home/faycal…</div>',
     '<div class="ok">[ ok ] comprobando integridad: white hat</div><br>'
   ];
   let i = 0;
-  (function next() {
+  drawBanner(function next() {
     if (i < boot.length) { out(boot[i++]); setTimeout(next, reduced ? 0 : 220); }
     else {
       run("whoami", true);
       out('<div class="muted">Escribe <span class="ok">help</span> para ver los comandos, o <span class="ok">ls</span> para explorar.</div><br>');
       if (window.matchMedia("(hover: hover)").matches) input.focus({ preventScroll: true });
+      booting = false;
+      screen.style.scrollBehavior = "auto"; screen.scrollTop = 0; screen.style.scrollBehavior = "";
+      if (pendingWs) switchWs(pendingWs);
     }
-  })();
+  });
 })();

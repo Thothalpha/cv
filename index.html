@@ -29,13 +29,16 @@ a { color: var(--green); text-decoration: none; border-bottom: 1px dashed var(--
 a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--green); outline: none; }
 .window { width: 100%; max-width: 900px; border: 2px solid var(--green); border-radius: 0; overflow: hidden; background: var(--panel); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 .wsbar { width: 100%; max-width: 900px; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; padding: 0 4px; height: 26px; background: var(--bar); border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
-.wsbar .ws { padding: 0 8px; line-height: 24px; }
+.wsbar .ws { padding: 0 8px; line-height: 24px; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.wsbar .ws:hover, .wsbar .ws:focus-visible { color: var(--bright); outline: 1px solid var(--line-2); outline-offset: -1px; }
 .wsbar .ws.on { background: var(--green-dim); color: var(--bright); }
 .wsbar .title { flex: 1; text-align: center; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px; }
 .wsbar .stat { white-space: nowrap; padding-right: 6px; }
 @media (max-width: 600px) { .wsbar .cpu { display: none; } }
-#term { height: min(72vh, 680px); overflow-y: auto; padding: 18px 20px 12px; scroll-behavior: smooth; }
-#term::-webkit-scrollbar { width: 8px; } #term::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#screen { height: min(72vh, 680px); overflow-y: auto; padding: 18px 20px 14px; scroll-behavior: smooth; }
+#screen::-webkit-scrollbar { width: 8px; } #screen::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+.banner .k { color: var(--green); }
+.banner { margin: 0 0 10px; line-height: 1.05; white-space: pre; overflow: hidden; font-size: 11px; }
 .line { white-space: pre-wrap; word-break: break-word; }
 .prompt { color: var(--green); }
 .path { color: #6fb7ff; }
@@ -62,27 +65,31 @@ a:hover, a:focus-visible { color: var(--bright); border-bottom-color: var(--gree
 .chips button:hover, .chips button:focus-visible { border-color: var(--green); color: var(--bright); outline: none; }
 .foot { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 600px) { html, body { font-size: 13.5px; } #term { height: 68vh; padding: 14px; } .ascii { font-size: 7.5px; } }
+@media (max-width: 600px) { html, body { font-size: 13.5px; } #screen { height: 68vh; padding: 14px; } .ascii { font-size: 7.5px; } }
 @media (prefers-reduced-motion: reduce) { #term { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<div class="wsbar" aria-hidden="true">
-  <span class="ws" id="ws1">1</span><span class="ws on" id="ws2">2</span><span class="ws" id="ws3">3</span>
-  <span class="title" id="wtitle">faycal@thothalpha: ~</span>
-  <span class="stat"><span class="cpu">cpu <span id="cpu">7</span>% · </span><span id="clock"></span></span>
+<div class="wsbar" role="toolbar" aria-label="Espacios de trabajo">
+  <button class="ws on" id="ws1" data-ws="1" aria-label="Espacio de trabajo 1" aria-pressed="true">1</button><button class="ws" id="ws2" data-ws="2" aria-label="Espacio de trabajo 2" aria-pressed="false">2</button><button class="ws" id="ws3" data-ws="3" aria-label="Espacio de trabajo 3" aria-pressed="false">3</button>
+  <span class="title" id="wtitle" aria-hidden="true">faycal@thothalpha: ~</span>
+  <span class="stat" aria-hidden="true"><span class="cpu">cpu <span id="cpu">7</span>% · </span><span id="clock"></span></span>
 </div>
 <main class="window" aria-label="CV interactivo en forma de terminal">
-  <div id="term" role="log" aria-live="polite" aria-label="Salida del terminal"></div>
-  <form id="form" class="sr-only-label" style="padding:0 20px 18px" autocomplete="off">
+  <div id="screen">
+  <div id="term1" class="term" role="log" aria-live="polite" aria-label="Salida del terminal, espacio 1"></div>
+  <div id="term2" class="term" role="log" aria-live="polite" aria-label="Salida del terminal, espacio 2" hidden></div>
+  <div id="term3" class="term" role="log" aria-live="polite" aria-label="Salida del terminal, espacio 3" hidden></div>
+  <form id="form" class="sr-only-label" autocomplete="off">
     <label for="cmdin" class="sr-only">Escribe un comando</label>
     <div class="inputline"><span id="pshell"><span class="prompt">faycal@thothalpha</span><span class="muted">:</span><span class="path" id="ppath">~</span><span class="muted">$</span></span><span id="pgame" class="warn" hidden></span><input id="cmdin" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"></div>
   </form>
+  </div>
 </main>
 <nav class="chips" aria-label="Comandos rápidos">
   <button data-cmd="help">help</button><button data-cmd="whoami">whoami</button><button data-cmd="experiencia">experiencia</button><button data-cmd="proyectos">proyectos</button><button data-cmd="skills">skills</button><button data-cmd="formacion">formacion</button><button data-cmd="contacto">contacto</button><button data-cmd="clear">clear</button>
 </nav>
-<p class="foot" id="hint">Escribe comandos como en una terminal (ls, cd, cat, tree, grep…) o pulsa un botón. Tab autocompleta, ↑ ↓ recorren el historial.</p>
+<p class="foot" id="hint">Escribe comandos como en una terminal (ls, cd, cat, tree, grep…) o pulsa un botón. Tab autocompleta, ↑ ↓ recorren el historial y 1 · 2 · 3 (o Alt+1/2/3) cambian de espacio de trabajo.</p>
 
 <noscript>
   <div style="max-width:900px;margin:20px auto;color:#cfdfd3;font-family:monospace">
