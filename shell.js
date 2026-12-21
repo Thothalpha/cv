@@ -402,7 +402,7 @@
         ["#000000", "#e5484d", "#3ee67a", "#f5b942", "#6fb7ff", "#b07cff", "#3fd0c9", "#cfdfd3"].map(c => '<span style="background:' + c + '">   </span>').join(""),
         ["#4b5a50", "#ff6b6f", "#7dffaa", "#ffd27a", "#9fd0ff", "#cfa8ff", "#7ff0ea", "#ffffff"].map(c => '<span style="background:' + c + '">   </span>').join("")
       ];
-      return '<div class="neo"><img class="neo-logo" src="babuino.webp" width="280" height="280" alt="Babuino rugiendo en la selva, en tonos verdes y con un borde circular de caracteres de terminal"><div class="neo-info">' + info.join("\n") + '</div></div>';
+      return '<div class="neo"><img class="neo-logo" src="babuino-40e6a220.webp" width="280" height="280" alt="Babuino rugiendo en la selva, en tonos verdes y con un borde circular de caracteres de terminal"><div class="neo-info">' + info.join("\n") + '</div></div>';
     },
   };
   CMDS.bash = CMDS.sh;
