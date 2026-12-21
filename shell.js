@@ -364,6 +364,16 @@
     CMDS[c] = args => args.join(" ") === "-rf /" ? err("Buen intento.") : err(c + ": sistema de archivos de solo lectura") + '<div class="muted">Este CV se mira, no se toca. ;)</div>';
   });
 
+  /* ---------- Barra de estado (i3 / Hyprland) ---------- */
+  const clockEl = document.getElementById("clock"), cpuEl = document.getElementById("cpu");
+  const tick = () => {
+    const d = new Date();
+    clockEl.textContent = d.toLocaleDateString("es-ES", { day: "numeric", month: "short" }).replace(".", "") + " " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    cpuEl.textContent = game ? 18 + Math.floor(Math.random() * 10) : 3 + Math.floor(Math.random() * 7);
+  };
+  setInterval(tick, 2000); setTimeout(tick, 0);
+  const setWorkspace = n => [1, 2, 3].forEach(i => document.getElementById("ws" + i).classList.toggle("on", i === n));
+
   /* ---------- 3 en raya (versión web del programa en C) ---------- */
   let game = null;
   const LINES3 = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -386,6 +396,8 @@
   };
   const MENU = '<div class="line">\n<span class="bright">  3 EN RAYA</span>  <span class="muted">· tú (X) contra la CPU (O)</span>\n\n1. Jugar\n2. Salir\n</div>';
   const setGamePrompt = text => {
+    setWorkspace(text ? 3 : 2);
+    if (text) titleBar.textContent = "sh 3-en-raya.sh — " + USER + "@" + HOST; else setPrompt();
     document.getElementById("pshell").hidden = !!text;
     const g = document.getElementById("pgame");
     g.hidden = !text; g.textContent = text || "";
