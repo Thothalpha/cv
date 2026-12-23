@@ -132,9 +132,9 @@
 
   /* ---------- Juegos ---------- */
   const C_SOURCE = "#include <stdio.h>\n\nint main()\n{\n    int fila, columna, opcion;\n    char jugador_1[10],jugador_2[10];\n    char tablero[8][8] = {\n\n                            {' ',' ','1',' ','2',' ','3',' '},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'1','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'2','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'3','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'}\n                            };\n\ndo\n{\n    printf(\"\\n1. Un jugador VS CPU.\\n2. Dos jugadores 1 VS 1.\\n3. Salir.\\nElige una opcion: \");\n    scanf(\"%d\",&opcion);\n\n    switch(opcion)\n    {\n        case 1:// Imprimir el tablero\n\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n        case 2:     //Dos jugadores\n                    printf(\"\\nEscoge un nombre para el jugador 1:\");\n                    scanf(\"%s\",&jugador_1);\n                    printf(\"\\nEscoge un nombre para el jugador 2:\");\n                    scanf(\"%s\",&jugador_2);\n                    printf(\"\\n  | %s | VS | %s |\\n\\n\",jugador_1,jugador_2);\n\n\n                    // Imprimir el tablero\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n\n        default: printf(\"Introduzca una opcion valida\");\n    }\n}while(opcion!=3);\n\n\n\n\n}\n\n";
-  const LAUNCHER = "#!/bin/sh\n# 3 en raya · versión web del juego que programé en C mientras aprendía\n# (el código original está en 3_en_raya.c)\n# Uso: sh 3-en-raya.sh\n\nexec ./3_en_raya --modo cpu\n";
-  const C_SOURCE5 = "/*\n * 5 en raya (gomoku) · tú (X) contra la CPU (O)\n * Tablero de 15x15. Gana quien consigue 5 fichas seguidas o más\n * en horizontal, vertical o diagonal.\n *\n * Compilar:  gcc -std=c99 -Wall -Wextra -O2 5_en_raya.c -o 5_en_raya\n * Ejecutar:  ./5_en_raya\n */\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n\n#define N 15            /* lado del tablero */\n#define VACIO ' '\n#define JUGADOR 'X'\n#define CPU 'O'\n\nstatic char tablero[N][N];\nstatic const int DIR[4][2] = { {0, 1}, {1, 0}, {1, 1}, {1, -1} };   /* →  ↓  ↘  ↙ */\n\nstatic void limpiar_tablero(void)\n{\n    memset(tablero, VACIO, sizeof tablero);\n}\n\nstatic int dentro(int f, int c)\n{\n    return f >= 0 && f < N && c >= 0 && c < N;\n}\n\n/* Dibuja el tablero con el mismo estilo que el 3 en raya:\n *        1   2   3 ...\n *      +---+---+---+\n *    1 | X |   | O |\n */\nstatic void dibujar_tablero(void)\n{\n    printf(\"\\n    \");\n    for (int c = 0; c < N; c++) printf(\"%3d \", c + 1);\n    printf(\"\\n\");\n    for (int f = 0; f < N; f++) {\n        printf(\"    \");\n        for (int c = 0; c < N; c++) printf(\"+---\");\n        printf(\"+\\n%3d \", f + 1);\n        for (int c = 0; c < N; c++) printf(\"| %c \", tablero[f][c]);\n        printf(\"|\\n\");\n    }\n    printf(\"    \");\n    for (int c = 0; c < N; c++) printf(\"+---\");\n    printf(\"+\\n\\n\");\n}\n\n/* Cuenta fichas iguales seguidas desde (f,c) en una dirección, sin contar (f,c). */\nstatic int contar(int f, int c, int df, int dc, char ficha)\n{\n    int n = 0;\n    f += df; c += dc;\n    while (dentro(f, c) && tablero[f][c] == ficha) { n++; f += df; c += dc; }\n    return n;\n}\n\n/* ¿La ficha colocada en (f,c) forma 5 o más en alguna dirección? */\nstatic int hace_cinco(int f, int c)\n{\n    char ficha = tablero[f][c];\n    for (int d = 0; d < 4; d++) {\n        int total = 1 + contar(f, c, DIR[d][0], DIR[d][1], ficha)\n                      + contar(f, c, -DIR[d][0], -DIR[d][1], ficha);\n        if (total >= 5) return 1;\n    }\n    return 0;\n}\n\nstatic int tablero_lleno(void)\n{\n    for (int f = 0; f < N; f++)\n        for (int c = 0; c < N; c++)\n            if (tablero[f][c] == VACIO) return 0;\n    return 1;\n}\n\n/* Valor de una línea según cuántas fichas seguidas haría y cuántos extremos quedan libres. */\nstatic long valor_linea(int seguidas, int libres)\n{\n    if (seguidas >= 5) return 1000000;\n    if (libres == 0) return 0;                       /* línea bloqueada por los dos lados */\n    switch (seguidas) {\n        case 4: return libres == 2 ? 100000 : 12000; /* cuatro abierto / cuatro cerrado */\n        case 3: return libres == 2 ? 10000  : 1000;\n        case 2: return libres == 2 ? 600    : 80;\n        case 1: return libres == 2 ? 20     : 4;\n    }\n    return 0;\n}\n\n/* Puntuación de poner `ficha` en (f,c): suma de las cuatro direcciones. */\nstatic long puntuar(int f, int c, char ficha)\n{\n    long total = 0;\n    for (int d = 0; d < 4; d++) {\n        int df = DIR[d][0], dc = DIR[d][1];\n        int a = contar(f, c, df, dc, ficha), b = contar(f, c, -df, -dc, ficha);\n        int libres = 0;\n        if (dentro(f + (a + 1) * df, c + (a + 1) * dc) && tablero[f + (a + 1) * df][c + (a + 1) * dc] == VACIO) libres++;\n        if (dentro(f - (b + 1) * df, c - (b + 1) * dc) && tablero[f - (b + 1) * df][c - (b + 1) * dc] == VACIO) libres++;\n        total += valor_linea(1 + a + b, libres);\n    }\n    return total;\n}\n\n/* ¿Hay alguna ficha a 2 casillas o menos? Así la CPU solo mira jugadas con sentido. */\nstatic int tiene_vecinos(int f, int c)\n{\n    for (int i = -2; i <= 2; i++)\n        for (int j = -2; j <= 2; j++)\n            if ((i || j) && dentro(f + i, c + j) && tablero[f + i][c + j] != VACIO) return 1;\n    return 0;\n}\n\n/* La CPU elige la casilla que más le ayuda a ella y más estorba al jugador.\n * Atacar pesa un poco más que defender, para que también busque ganar. */\nstatic void jugada_cpu(int *fila, int *col)\n{\n    long mejor = -1;\n    int empates = 0;\n    *fila = N / 2; *col = N / 2;\n    for (int f = 0; f < N; f++)\n        for (int c = 0; c < N; c++) {\n            if (tablero[f][c] != VACIO || !tiene_vecinos(f, c)) continue;\n            long ataque = puntuar(f, c, CPU), defensa = puntuar(f, c, JUGADOR);\n            long v = ataque * 11 / 10 + defensa;\n            if (ataque >= 1000000) v = 10000000;     /* si puede ganar, gana */\n            if (v > mejor) { mejor = v; *fila = f; *col = c; empates = 1; }\n            else if (v == mejor && rand() % ++empates == 0) { *fila = f; *col = c; }\n        }\n    if (mejor < 0)                                   /* sin candidatas: primera casilla libre */\n        for (int f = 0; f < N; f++)\n            for (int c = 0; c < N; c++)\n                if (tablero[f][c] == VACIO) { *fila = f; *col = c; return; }\n}\n\n/* Lee una jugada \"fila columna\" (también \"8,8\"). Devuelve 1 si es válida. */\nstatic int leer_jugada(int *fila, int *col)\n{\n    char linea[64];\n    if (!fgets(linea, sizeof linea, stdin)) exit(0);\n    for (char *p = linea; *p; p++) if (*p == ',' || *p == '-') *p = ' ';\n    if (sscanf(linea, \"%d %d\", fila, col) != 2) {\n        printf(\"Jugada no valida: escribe fila y columna del 1 al %d, por ejemplo 8 8\\n\", N);\n        return 0;\n    }\n    if (*fila < 1 || *fila > N || *col < 1 || *col > N) {\n        printf(\"Fuera del tablero: la fila y la columna van del 1 al %d\\n\", N);\n        return 0;\n    }\n    (*fila)--; (*col)--;\n    if (tablero[*fila][*col] != VACIO) {\n        printf(\"Esa casilla ya esta ocupada.\\n\");\n        return 0;\n    }\n    return 1;\n}\n\n/* Juega una partida completa. Devuelve 'X', 'O' o 'E' (empate). */\nstatic char partida(void)\n{\n    int f, c;\n    limpiar_tablero();\n    dibujar_tablero();\n    printf(\"Escribe fila y columna, por ejemplo: 8 8\\n\");\n    for (;;) {\n        do { printf(\"Tu jugada (fila columna): \"); fflush(stdout); } while (!leer_jugada(&f, &c));\n        tablero[f][c] = JUGADOR;\n        if (hace_cinco(f, c)) { dibujar_tablero(); return JUGADOR; }\n        if (tablero_lleno())  { dibujar_tablero(); return 'E'; }\n\n        jugada_cpu(&f, &c);\n        tablero[f][c] = CPU;\n        printf(\"La CPU juega en %d %d\\n\", f + 1, c + 1);\n        dibujar_tablero();\n        if (hace_cinco(f, c)) return CPU;\n        if (tablero_lleno())  return 'E';\n    }\n}\n\n#ifndef SIN_MAIN\nint main(void)\n{\n    int ganadas = 0, perdidas = 0, empates = 0;\n    char opcion[16];\n    srand((unsigned) time(NULL));\n    for (;;) {\n        printf(\"\\n  5 EN RAYA (gomoku)  · tu (X) contra la CPU (O) · tablero %dx%d\\n\\n\", N, N);\n        printf(\"1. Jugar\\n2. Salir\\n\\nElige una opcion: \"); fflush(stdout);\n        if (!fgets(opcion, sizeof opcion, stdin)) break;\n        if (opcion[0] == '1') {\n            char r = partida();\n            if (r == JUGADOR)  { ganadas++;  printf(\"Has ganado! Cinco en raya.\\n\"); }\n            else if (r == CPU) { perdidas++; printf(\"Gana la CPU. A la proxima.\\n\"); }\n            else               { empates++;  printf(\"Empate: tablero lleno.\\n\"); }\n        } else if (opcion[0] == '2') {\n            break;\n        } else {\n            printf(\"Introduzca una opcion valida\\n\");\n        }\n    }\n    printf(\"Hasta la proxima. Marcador: %d ganadas, %d perdidas, %d empates\\n\", ganadas, perdidas, empates);\n    return 0;\n}\n#endif\n";
-  const LAUNCHER5 = "#!/bin/sh\n# 5 en raya (gomoku) · tablero 15x15, gana quien haga cinco seguidas o más\n# (versión web del programa en C: 5_en_raya.c)\n# Uso: sh 5-en-raya.sh\n\nexec ./5_en_raya\n";
+  const LAUNCHER = "#!/bin/sh\n# 3 en raya · versión web del juego que programé en C mientras aprendía\n# (el código original está en .3_en_raya.c, oculto: míralo con ls -a)\n# Uso: sh 3-en-raya.sh\n\nexec ./3_en_raya --modo cpu\n";
+  const C_SOURCE5 = "/*\n * 5 en raya (gomoku) · tú (X) contra la CPU (O)\n * Tablero de 15x15. Gana quien consigue 5 fichas seguidas o más\n * en horizontal, vertical o diagonal.\n *\n * Compilar:  gcc -std=c99 -Wall -Wextra -O2 .5_en_raya.c -o 5_en_raya\n * Ejecutar:  ./5_en_raya\n */\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n\n#define N 15            /* lado del tablero */\n#define VACIO ' '\n#define JUGADOR 'X'\n#define CPU 'O'\n\nstatic char tablero[N][N];\nstatic const int DIR[4][2] = { {0, 1}, {1, 0}, {1, 1}, {1, -1} };   /* →  ↓  ↘  ↙ */\n\nstatic void limpiar_tablero(void)\n{\n    memset(tablero, VACIO, sizeof tablero);\n}\n\nstatic int dentro(int f, int c)\n{\n    return f >= 0 && f < N && c >= 0 && c < N;\n}\n\n/* Dibuja el tablero con el mismo estilo que el 3 en raya:\n *        1   2   3 ...\n *      +---+---+---+\n *    1 | X |   | O |\n */\nstatic void dibujar_tablero(void)\n{\n    printf(\"\\n    \");\n    for (int c = 0; c < N; c++) printf(\"%3d \", c + 1);\n    printf(\"\\n\");\n    for (int f = 0; f < N; f++) {\n        printf(\"    \");\n        for (int c = 0; c < N; c++) printf(\"+---\");\n        printf(\"+\\n%3d \", f + 1);\n        for (int c = 0; c < N; c++) printf(\"| %c \", tablero[f][c]);\n        printf(\"|\\n\");\n    }\n    printf(\"    \");\n    for (int c = 0; c < N; c++) printf(\"+---\");\n    printf(\"+\\n\\n\");\n}\n\n/* Cuenta fichas iguales seguidas desde (f,c) en una dirección, sin contar (f,c). */\nstatic int contar(int f, int c, int df, int dc, char ficha)\n{\n    int n = 0;\n    f += df; c += dc;\n    while (dentro(f, c) && tablero[f][c] == ficha) { n++; f += df; c += dc; }\n    return n;\n}\n\n/* ¿La ficha colocada en (f,c) forma 5 o más en alguna dirección? */\nstatic int hace_cinco(int f, int c)\n{\n    char ficha = tablero[f][c];\n    for (int d = 0; d < 4; d++) {\n        int total = 1 + contar(f, c, DIR[d][0], DIR[d][1], ficha)\n                      + contar(f, c, -DIR[d][0], -DIR[d][1], ficha);\n        if (total >= 5) return 1;\n    }\n    return 0;\n}\n\nstatic int tablero_lleno(void)\n{\n    for (int f = 0; f < N; f++)\n        for (int c = 0; c < N; c++)\n            if (tablero[f][c] == VACIO) return 0;\n    return 1;\n}\n\n/* Valor de una línea según cuántas fichas seguidas haría y cuántos extremos quedan libres. */\nstatic long valor_linea(int seguidas, int libres)\n{\n    if (seguidas >= 5) return 1000000;\n    if (libres == 0) return 0;                       /* línea bloqueada por los dos lados */\n    switch (seguidas) {\n        case 4: return libres == 2 ? 100000 : 12000; /* cuatro abierto / cuatro cerrado */\n        case 3: return libres == 2 ? 10000  : 1000;\n        case 2: return libres == 2 ? 600    : 80;\n        case 1: return libres == 2 ? 20     : 4;\n    }\n    return 0;\n}\n\n/* Puntuación de poner `ficha` en (f,c): suma de las cuatro direcciones. */\nstatic long puntuar(int f, int c, char ficha)\n{\n    long total = 0;\n    for (int d = 0; d < 4; d++) {\n        int df = DIR[d][0], dc = DIR[d][1];\n        int a = contar(f, c, df, dc, ficha), b = contar(f, c, -df, -dc, ficha);\n        int libres = 0;\n        if (dentro(f + (a + 1) * df, c + (a + 1) * dc) && tablero[f + (a + 1) * df][c + (a + 1) * dc] == VACIO) libres++;\n        if (dentro(f - (b + 1) * df, c - (b + 1) * dc) && tablero[f - (b + 1) * df][c - (b + 1) * dc] == VACIO) libres++;\n        total += valor_linea(1 + a + b, libres);\n    }\n    return total;\n}\n\n/* ¿Hay alguna ficha a 2 casillas o menos? Así la CPU solo mira jugadas con sentido. */\nstatic int tiene_vecinos(int f, int c)\n{\n    for (int i = -2; i <= 2; i++)\n        for (int j = -2; j <= 2; j++)\n            if ((i || j) && dentro(f + i, c + j) && tablero[f + i][c + j] != VACIO) return 1;\n    return 0;\n}\n\n/* La CPU elige la casilla que más le ayuda a ella y más estorba al jugador.\n * Atacar pesa un poco más que defender, para que también busque ganar. */\nstatic void jugada_cpu(int *fila, int *col)\n{\n    long mejor = -1;\n    int empates = 0;\n    *fila = N / 2; *col = N / 2;\n    for (int f = 0; f < N; f++)\n        for (int c = 0; c < N; c++) {\n            if (tablero[f][c] != VACIO || !tiene_vecinos(f, c)) continue;\n            long ataque = puntuar(f, c, CPU), defensa = puntuar(f, c, JUGADOR);\n            long v = ataque * 11 / 10 + defensa;\n            if (ataque >= 1000000) v = 10000000;     /* si puede ganar, gana */\n            if (v > mejor) { mejor = v; *fila = f; *col = c; empates = 1; }\n            else if (v == mejor && rand() % ++empates == 0) { *fila = f; *col = c; }\n        }\n    if (mejor < 0)                                   /* sin candidatas: primera casilla libre */\n        for (int f = 0; f < N; f++)\n            for (int c = 0; c < N; c++)\n                if (tablero[f][c] == VACIO) { *fila = f; *col = c; return; }\n}\n\n/* Lee una jugada \"fila columna\" (también \"8,8\"). Devuelve 1 si es válida. */\nstatic int leer_jugada(int *fila, int *col)\n{\n    char linea[64];\n    if (!fgets(linea, sizeof linea, stdin)) exit(0);\n    for (char *p = linea; *p; p++) if (*p == ',' || *p == '-') *p = ' ';\n    if (sscanf(linea, \"%d %d\", fila, col) != 2) {\n        printf(\"Jugada no valida: escribe fila y columna del 1 al %d, por ejemplo 8 8\\n\", N);\n        return 0;\n    }\n    if (*fila < 1 || *fila > N || *col < 1 || *col > N) {\n        printf(\"Fuera del tablero: la fila y la columna van del 1 al %d\\n\", N);\n        return 0;\n    }\n    (*fila)--; (*col)--;\n    if (tablero[*fila][*col] != VACIO) {\n        printf(\"Esa casilla ya esta ocupada.\\n\");\n        return 0;\n    }\n    return 1;\n}\n\n/* Juega una partida completa. Devuelve 'X', 'O' o 'E' (empate). */\nstatic char partida(void)\n{\n    int f, c;\n    limpiar_tablero();\n    dibujar_tablero();\n    printf(\"Escribe fila y columna, por ejemplo: 8 8\\n\");\n    for (;;) {\n        do { printf(\"Tu jugada (fila columna): \"); fflush(stdout); } while (!leer_jugada(&f, &c));\n        tablero[f][c] = JUGADOR;\n        if (hace_cinco(f, c)) { dibujar_tablero(); return JUGADOR; }\n        if (tablero_lleno())  { dibujar_tablero(); return 'E'; }\n\n        jugada_cpu(&f, &c);\n        tablero[f][c] = CPU;\n        printf(\"La CPU juega en %d %d\\n\", f + 1, c + 1);\n        dibujar_tablero();\n        if (hace_cinco(f, c)) return CPU;\n        if (tablero_lleno())  return 'E';\n    }\n}\n\n#ifndef SIN_MAIN\nint main(void)\n{\n    int ganadas = 0, perdidas = 0, empates = 0;\n    char opcion[16];\n    srand((unsigned) time(NULL));\n    for (;;) {\n        printf(\"\\n  5 EN RAYA (gomoku)  · tu (X) contra la CPU (O) · tablero %dx%d\\n\\n\", N, N);\n        printf(\"1. Jugar\\n2. Salir\\n\\nElige una opcion: \"); fflush(stdout);\n        if (!fgets(opcion, sizeof opcion, stdin)) break;\n        if (opcion[0] == '1') {\n            char r = partida();\n            if (r == JUGADOR)  { ganadas++;  printf(\"Has ganado! Cinco en raya.\\n\"); }\n            else if (r == CPU) { perdidas++; printf(\"Gana la CPU. A la proxima.\\n\"); }\n            else               { empates++;  printf(\"Empate: tablero lleno.\\n\"); }\n        } else if (opcion[0] == '2') {\n            break;\n        } else {\n            printf(\"Introduzca una opcion valida\\n\");\n        }\n    }\n    printf(\"Hasta la proxima. Marcador: %d ganadas, %d perdidas, %d empates\\n\", ganadas, perdidas, empates);\n    return 0;\n}\n#endif\n";
+  const LAUNCHER5 = "#!/bin/sh\n# 5 en raya (gomoku) · tablero 15x15, gana quien haga cinco seguidas o más\n# (versión web del programa en C: .5_en_raya.c, oculto: míralo con ls -a)\n# Uso: sh 5-en-raya.sh\n\nexec ./5_en_raya\n";
   const GAME_FILES = { [HOME + "/juegos/3-en-raya.sh"]: "3", [HOME + "/juegos/5-en-raya.sh"]: "5" };
 
   const fsHome = dir({
@@ -150,9 +150,9 @@
     "formacion": dir(Object.fromEntries(FORMACION.map(f => [f[0], file(() => '<div class="h">' + f[1] + '</div>' + f[2](), 260)]))),
     "juegos": dir({
       "3-en-raya.sh": file(() => '<div class="line">' + esc(LAUNCHER) + '</div>', LAUNCHER.length),
-      "3_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE) + '</div>', C_SOURCE.length),
+      ".3_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE) + '</div>', C_SOURCE.length),
       "5-en-raya.sh": file(() => '<div class="line">' + esc(LAUNCHER5) + '</div>', LAUNCHER5.length),
-      "5_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE5) + '</div>', C_SOURCE5.length)
+      ".5_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE5) + '</div>', C_SOURCE5.length)
     }),
     ".bashrc": file(BASHRC, 312),
     ".secreto": file(SECRETO, 88),
@@ -220,6 +220,37 @@
 
   /* ---------- Comandos ---------- */
   const NOENT = "No existe el fichero o el directorio";
+  const plainText = node => {
+    const d = document.createElement("div");
+    d.style.cssText = "position:absolute;left:-99999px;top:0;width:900px;white-space:pre-wrap";
+    d.innerHTML = node.render(); document.body.appendChild(d);
+    d.querySelectorAll(".tag").forEach(t => { const nx = t.nextElementSibling; if (nx && nx.classList.contains("tag")) t.after(" · "); });
+    const t = d.innerText.replace(/\n+$/, ""); d.remove();
+    return t.split("\n");
+  };
+  const headTail = (cmd, args) => {
+    let n = 10; const files = [];
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+      if (a === "-n") { if (i + 1 >= args.length) return err(cmd + ": la opción requiere un argumento -- 'n'"); n = args[++i]; }
+      else if (/^-n.+/.test(a)) n = a.slice(2);
+      else if (/^-\d+$/.test(a)) n = a.slice(1);
+      else if (a.startsWith("-") && a !== "-") return err(cmd + ": opción inválida -- '" + esc(a.replace(/^-+/, "")) + "'");
+      else files.push(a);
+    }
+    if (!/^\d+$/.test(String(n))) return err(cmd + ": número de líneas no válido: '" + esc(String(n)) + "'");
+    n = +n;
+    if (!files.length && STDIN) { const part = cmd === "head" ? STDIN.slice(0, n) : (n ? STDIN.slice(-n) : []); return part.length ? '<div class="line">' + esc(part.join("\n")) + "</div>" : ""; }
+    if (!files.length) return '<div class="muted">' + cmd + ': indica un archivo. Prueba: ' + cmd + ' -n 5 about.txt</div>';
+    return files.map((f, i) => {
+      const node = lookup(normalize(f));
+      if (!node) return err(cmd + ": no se puede abrir '" + esc(f) + "' para lectura: " + NOENT);
+      if (node.type === "dir") return err(cmd + ": error al leer '" + esc(f) + "': Es un directorio");
+      const lines = plainText(node), part = cmd === "head" ? lines.slice(0, n) : (n ? lines.slice(-n) : []);
+      return (files.length > 1 ? '<div class="muted">' + (i ? "\n" : "") + "==> " + esc(f) + " <==</div>" : "") +
+        (part.length ? '<div class="line">' + esc(part.join("\n")) + "</div>" : "");
+    }).join("");
+  };
   const err = s => '<div class="err">' + s + '</div>';
   const parseFlags = args => {
     const flags = new Set(), rest = [];
@@ -243,6 +274,7 @@
     ["echo", "echo [arg ...]", "Escribe los argumentos. Expande $USER, $HOME y $PWD."],
     ["exit", "exit", "Sale del shell."],
     ["grep", "grep [-ir] patrón [ruta]", "Busca un patrón. -i ignora mayúsculas y minúsculas; -r busca dentro de directorios."],
+    ["head", "head [-n N] [archivo ...]", "Muestra las primeras líneas de un archivo (10 si no indicas -n)."],
     ["help", "help [orden ...]", "Muestra información sobre las órdenes."],
     ["history", "history", "Muestra el historial de órdenes."],
     ["hostname", "hostname", "Muestra el nombre del equipo."],
@@ -251,6 +283,7 @@
     ["man", "man [orden]", "Muestra la página de manual de una orden."],
     ["pwd", "pwd", "Muestra el directorio de trabajo actual."],
     ["sh", "sh [archivo]", "Ejecuta un script del shell."],
+    ["tail", "tail [-n N] [archivo ...]", "Muestra las últimas líneas de un archivo (10 si no indicas -n)."],
     ["tree", "tree [-a] [dir]", "Dibuja el árbol de directorios. -a incluye los ocultos."],
     ["type", "type nombre [nombre ...]", "Indica cómo se interpretaría cada nombre usado como orden."],
     ["uname", "uname [-a]", "Muestra información del sistema."]
@@ -314,7 +347,10 @@
         return head + '<div class="muted">total ' + list.length * 4 + '</div>' + rows.join("");
       }).join("");
     },
+    head: args => headTail("head", args),
+    tail: args => headTail("tail", args),
     cat: args => {
+      if (!args.length && STDIN) return '<div class="line">' + esc(STDIN.join("\n")) + '</div>';
       if (!args.length) return '<div class="muted">cat: falta un archivo. Prueba: cat about.txt</div>';
       const paths = args.flatMap(expand);
       return block(paths.map(t => {
@@ -348,6 +384,11 @@
       if (!rest.length) return err("Uso: grep [-i] [-r] TEXTO [RUTA]");
       const needle = rest[0].replace(/^["']|["']$/g, "");
       const ci = flags.has("i");
+      if (STDIN && rest.length === 1) {
+        const re = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), ci ? "gi" : "g");
+        const hit = STDIN.filter(l => ci ? l.toLowerCase().includes(needle.toLowerCase()) : l.includes(needle));
+        return hit.length ? '<div class="line">' + hit.map(l => esc(l).replace(re, m => '<span class="warn">' + m + '</span>')).join("\n") + '</div>' : "";
+      }
       const start = normalize(rest[1] || ".");
       const node = lookup(start);
       if (!node) return err("grep: " + esc(rest[1]) + ": " + NOENT);
@@ -581,7 +622,25 @@
   }
   const tokenize = s => (s.match(/"[^"]*"|'[^']*'|\S+/g) || []).map(t => t.replace(/^(["'])(.*)\1$/, "$2"));
 
+  // tuberías: «orden1 | orden2». La salida (como texto) de cada orden es la entrada de la siguiente
+  let STDIN = null;
+  const splitPipe = line => { const out = []; let cur = "", q = null;
+    for (const ch of line) { if (q) { if (ch === q) q = null; cur += ch; } else if (ch === '"' || ch === "'") { q = ch; cur += ch; } else if (ch === "|") { out.push(cur); cur = ""; } else cur += ch; }
+    out.push(cur); return out; };
   function exec(line) {
+    const segs = splitPipe(line);
+    if (segs.length > 1) {
+      if (segs.some(x => !x.trim())) return err("bash: error sintáctico cerca del elemento inesperado `|'");
+      let html = null;
+      for (const seg of segs) {
+        STDIN = html === null ? null : plainText({ render: () => html });
+        try { html = execOne(seg) || ""; } finally { STDIN = null; }
+      }
+      return html;
+    }
+    return execOne(line);
+  }
+  function execOne(line) {
     const parts = tokenize(line);
     if (!parts.length) return null;
     const name = parts[0];
@@ -589,7 +648,7 @@
     const NOGLOB = ["grep", "help", "man", "type", "alias"];
     const args = NOGLOB.includes(name) ? parts.slice(1) : parts.slice(1).flatMap(expand);
     if (ALIASES[name] && !args.length && SECTION[name]) return SECTION[name]();
-    if (ALIASES[name]) return exec(ALIASES[name] + " " + args.join(" "));
+    if (ALIASES[name]) return execOne(ALIASES[name] + " " + args.join(" "));
     if (CMDS[name]) return CMDS[name](args);
     const node = lookup(normalize(name));
     if (name.includes("/") && node) return err("bash: " + esc(name) + ": " + (node.type === "dir" ? "Es un directorio" : "Permiso denegado"));
