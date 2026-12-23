@@ -133,7 +133,9 @@
   /* ---------- Juegos ---------- */
   const C_SOURCE = "#include <stdio.h>\n\nint main()\n{\n    int fila, columna, opcion;\n    char jugador_1[10],jugador_2[10];\n    char tablero[8][8] = {\n\n                            {' ',' ','1',' ','2',' ','3',' '},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'1','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'2','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'},\n\n                            {'3','|',' ','|',' ','|',' ','|'},\n\n                            {' ','+','-','+','-','+','-','+'}\n                            };\n\ndo\n{\n    printf(\"\\n1. Un jugador VS CPU.\\n2. Dos jugadores 1 VS 1.\\n3. Salir.\\nElige una opcion: \");\n    scanf(\"%d\",&opcion);\n\n    switch(opcion)\n    {\n        case 1:// Imprimir el tablero\n\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n        case 2:     //Dos jugadores\n                    printf(\"\\nEscoge un nombre para el jugador 1:\");\n                    scanf(\"%s\",&jugador_1);\n                    printf(\"\\nEscoge un nombre para el jugador 2:\");\n                    scanf(\"%s\",&jugador_2);\n                    printf(\"\\n  | %s | VS | %s |\\n\\n\",jugador_1,jugador_2);\n\n\n                    // Imprimir el tablero\n                    for(fila = 0; fila < 8; fila++) {\n\n                        for(columna = 0; columna < 8; columna++) {\n\n                            printf(\"%c \", tablero[fila][columna]);\n\n                        }\n\n                        printf(\"\\n\");\n\n                    } ;break;\n\n        default: printf(\"Introduzca una opcion valida\");\n    }\n}while(opcion!=3);\n\n\n\n\n}\n\n";
   const LAUNCHER = "#!/bin/sh\n# 3 en raya · versión web del juego que programé en C mientras aprendía\n# (el código original está en 3_en_raya.c)\n# Uso: sh 3-en-raya.sh\n\nexec ./3_en_raya --modo cpu\n";
-  const GAME_FILE = HOME + "/juegos/3-en-raya.sh";
+  const C_SOURCE5 = "/*\n * 5 en raya (gomoku) · tú (X) contra la CPU (O)\n * Tablero de 15x15. Gana quien consigue 5 fichas seguidas o más\n * en horizontal, vertical o diagonal.\n *\n * Compilar:  gcc -std=c99 -Wall -Wextra -O2 5_en_raya.c -o 5_en_raya\n * Ejecutar:  ./5_en_raya\n */\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n\n#define N 15            /* lado del tablero */\n#define VACIO ' '\n#define JUGADOR 'X'\n#define CPU 'O'\n\nstatic char tablero[N][N];\nstatic const int DIR[4][2] = { {0, 1}, {1, 0}, {1, 1}, {1, -1} };   /* →  ↓  ↘  ↙ */\n\nstatic void limpiar_tablero(void)\n{\n    memset(tablero, VACIO, sizeof tablero);\n}\n\nstatic int dentro(int f, int c)\n{\n    return f >= 0 && f < N && c >= 0 && c < N;\n}\n\n/* Dibuja el tablero con el mismo estilo que el 3 en raya:\n *        1   2   3 ...\n *      +---+---+---+\n *    1 | X |   | O |\n */\nstatic void dibujar_tablero(void)\n{\n    printf(\"\\n    \");\n    for (int c = 0; c < N; c++) printf(\"%3d \", c + 1);\n    printf(\"\\n\");\n    for (int f = 0; f < N; f++) {\n        printf(\"    \");\n        for (int c = 0; c < N; c++) printf(\"+---\");\n        printf(\"+\\n%3d \", f + 1);\n        for (int c = 0; c < N; c++) printf(\"| %c \", tablero[f][c]);\n        printf(\"|\\n\");\n    }\n    printf(\"    \");\n    for (int c = 0; c < N; c++) printf(\"+---\");\n    printf(\"+\\n\\n\");\n}\n\n/* Cuenta fichas iguales seguidas desde (f,c) en una dirección, sin contar (f,c). */\nstatic int contar(int f, int c, int df, int dc, char ficha)\n{\n    int n = 0;\n    f += df; c += dc;\n    while (dentro(f, c) && tablero[f][c] == ficha) { n++; f += df; c += dc; }\n    return n;\n}\n\n/* ¿La ficha colocada en (f,c) forma 5 o más en alguna dirección? */\nstatic int hace_cinco(int f, int c)\n{\n    char ficha = tablero[f][c];\n    for (int d = 0; d < 4; d++) {\n        int total = 1 + contar(f, c, DIR[d][0], DIR[d][1], ficha)\n                      + contar(f, c, -DIR[d][0], -DIR[d][1], ficha);\n        if (total >= 5) return 1;\n    }\n    return 0;\n}\n\nstatic int tablero_lleno(void)\n{\n    for (int f = 0; f < N; f++)\n        for (int c = 0; c < N; c++)\n            if (tablero[f][c] == VACIO) return 0;\n    return 1;\n}\n\n/* Valor de una línea según cuántas fichas seguidas haría y cuántos extremos quedan libres. */\nstatic long valor_linea(int seguidas, int libres)\n{\n    if (seguidas >= 5) return 1000000;\n    if (libres == 0) return 0;                       /* línea bloqueada por los dos lados */\n    switch (seguidas) {\n        case 4: return libres == 2 ? 100000 : 12000; /* cuatro abierto / cuatro cerrado */\n        case 3: return libres == 2 ? 10000  : 1000;\n        case 2: return libres == 2 ? 600    : 80;\n        case 1: return libres == 2 ? 20     : 4;\n    }\n    return 0;\n}\n\n/* Puntuación de poner `ficha` en (f,c): suma de las cuatro direcciones. */\nstatic long puntuar(int f, int c, char ficha)\n{\n    long total = 0;\n    for (int d = 0; d < 4; d++) {\n        int df = DIR[d][0], dc = DIR[d][1];\n        int a = contar(f, c, df, dc, ficha), b = contar(f, c, -df, -dc, ficha);\n        int libres = 0;\n        if (dentro(f + (a + 1) * df, c + (a + 1) * dc) && tablero[f + (a + 1) * df][c + (a + 1) * dc] == VACIO) libres++;\n        if (dentro(f - (b + 1) * df, c - (b + 1) * dc) && tablero[f - (b + 1) * df][c - (b + 1) * dc] == VACIO) libres++;\n        total += valor_linea(1 + a + b, libres);\n    }\n    return total;\n}\n\n/* ¿Hay alguna ficha a 2 casillas o menos? Así la CPU solo mira jugadas con sentido. */\nstatic int tiene_vecinos(int f, int c)\n{\n    for (int i = -2; i <= 2; i++)\n        for (int j = -2; j <= 2; j++)\n            if ((i || j) && dentro(f + i, c + j) && tablero[f + i][c + j] != VACIO) return 1;\n    return 0;\n}\n\n/* La CPU elige la casilla que más le ayuda a ella y más estorba al jugador.\n * Atacar pesa un poco más que defender, para que también busque ganar. */\nstatic void jugada_cpu(int *fila, int *col)\n{\n    long mejor = -1;\n    int empates = 0;\n    *fila = N / 2; *col = N / 2;\n    for (int f = 0; f < N; f++)\n        for (int c = 0; c < N; c++) {\n            if (tablero[f][c] != VACIO || !tiene_vecinos(f, c)) continue;\n            long ataque = puntuar(f, c, CPU), defensa = puntuar(f, c, JUGADOR);\n            long v = ataque * 11 / 10 + defensa;\n            if (ataque >= 1000000) v = 10000000;     /* si puede ganar, gana */\n            if (v > mejor) { mejor = v; *fila = f; *col = c; empates = 1; }\n            else if (v == mejor && rand() % ++empates == 0) { *fila = f; *col = c; }\n        }\n    if (mejor < 0)                                   /* sin candidatas: primera casilla libre */\n        for (int f = 0; f < N; f++)\n            for (int c = 0; c < N; c++)\n                if (tablero[f][c] == VACIO) { *fila = f; *col = c; return; }\n}\n\n/* Lee una jugada \"fila columna\" (también \"8,8\"). Devuelve 1 si es válida. */\nstatic int leer_jugada(int *fila, int *col)\n{\n    char linea[64];\n    if (!fgets(linea, sizeof linea, stdin)) exit(0);\n    for (char *p = linea; *p; p++) if (*p == ',' || *p == '-') *p = ' ';\n    if (sscanf(linea, \"%d %d\", fila, col) != 2) {\n        printf(\"Jugada no valida: escribe fila y columna del 1 al %d, por ejemplo 8 8\\n\", N);\n        return 0;\n    }\n    if (*fila < 1 || *fila > N || *col < 1 || *col > N) {\n        printf(\"Fuera del tablero: la fila y la columna van del 1 al %d\\n\", N);\n        return 0;\n    }\n    (*fila)--; (*col)--;\n    if (tablero[*fila][*col] != VACIO) {\n        printf(\"Esa casilla ya esta ocupada.\\n\");\n        return 0;\n    }\n    return 1;\n}\n\n/* Juega una partida completa. Devuelve 'X', 'O' o 'E' (empate). */\nstatic char partida(void)\n{\n    int f, c;\n    limpiar_tablero();\n    dibujar_tablero();\n    printf(\"Escribe fila y columna, por ejemplo: 8 8\\n\");\n    for (;;) {\n        do { printf(\"Tu jugada (fila columna): \"); fflush(stdout); } while (!leer_jugada(&f, &c));\n        tablero[f][c] = JUGADOR;\n        if (hace_cinco(f, c)) { dibujar_tablero(); return JUGADOR; }\n        if (tablero_lleno())  { dibujar_tablero(); return 'E'; }\n\n        jugada_cpu(&f, &c);\n        tablero[f][c] = CPU;\n        printf(\"La CPU juega en %d %d\\n\", f + 1, c + 1);\n        dibujar_tablero();\n        if (hace_cinco(f, c)) return CPU;\n        if (tablero_lleno())  return 'E';\n    }\n}\n\n#ifndef SIN_MAIN\nint main(void)\n{\n    int ganadas = 0, perdidas = 0, empates = 0;\n    char opcion[16];\n    srand((unsigned) time(NULL));\n    for (;;) {\n        printf(\"\\n  5 EN RAYA (gomoku)  · tu (X) contra la CPU (O) · tablero %dx%d\\n\\n\", N, N);\n        printf(\"1. Jugar\\n2. Salir\\n\\nElige una opcion: \"); fflush(stdout);\n        if (!fgets(opcion, sizeof opcion, stdin)) break;\n        if (opcion[0] == '1') {\n            char r = partida();\n            if (r == JUGADOR)  { ganadas++;  printf(\"Has ganado! Cinco en raya.\\n\"); }\n            else if (r == CPU) { perdidas++; printf(\"Gana la CPU. A la proxima.\\n\"); }\n            else               { empates++;  printf(\"Empate: tablero lleno.\\n\"); }\n        } else if (opcion[0] == '2') {\n            break;\n        } else {\n            printf(\"Introduzca una opcion valida\\n\");\n        }\n    }\n    printf(\"Hasta la proxima. Marcador: %d ganadas, %d perdidas, %d empates\\n\", ganadas, perdidas, empates);\n    return 0;\n}\n#endif\n";
+  const LAUNCHER5 = "#!/bin/sh\n# 5 en raya (gomoku) · tablero 15x15, gana quien haga cinco seguidas o más\n# (versión web del programa en C: 5_en_raya.c)\n# Uso: sh 5-en-raya.sh\n\nexec ./5_en_raya\n";
+  const GAME_FILES = { [HOME + "/juegos/3-en-raya.sh"]: "3", [HOME + "/juegos/5-en-raya.sh"]: "5" };
 
   const fsHome = dir({
     "about.txt": file(() => ABOUT(), 1180),
@@ -148,7 +150,9 @@
     "formacion": dir(Object.fromEntries(FORMACION.map(f => [f[0], file(() => '<div class="h">' + f[1] + '</div>' + f[2](), 260)]))),
     "juegos": dir({
       "3-en-raya.sh": file(() => '<div class="line">' + esc(LAUNCHER) + '</div>', LAUNCHER.length),
-      "3_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE) + '</div>', C_SOURCE.length)
+      "3_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE) + '</div>', C_SOURCE.length),
+      "5-en-raya.sh": file(() => '<div class="line">' + esc(LAUNCHER5) + '</div>', LAUNCHER5.length),
+      "5_en_raya.c": file(() => '<div class="line">' + esc(C_SOURCE5) + '</div>', C_SOURCE5.length)
     }),
     ".bashrc": file(BASHRC, 312),
     ".secreto": file(SECRETO, 88),
@@ -366,12 +370,12 @@
     date: () => '<div>' + esc(new Date().toLocaleString("es-ES", { dateStyle: "full", timeStyle: "medium" })) + '</div>',
     uname: args => '<div>' + (args.includes("-a") ? "Linux thothalpha 6.8.0-cv #2026 SMP x86_64 GNU/Linux" : "Linux") + '</div>',
     sh: args => {
-      if (!args.length) return '<div class="muted">sh: indica un script. Prueba: sh juegos/3-en-raya.sh</div>';
+      if (!args.length) return '<div class="muted">sh: indica un script. Prueba: sh juegos/3-en-raya.sh o sh juegos/5-en-raya.sh</div>';
       const abs = normalize(args[0]), node = lookup(abs);
       if (!node) return err("sh: 0: No se puede abrir " + esc(args[0]));
       if (node.type === "dir") return err("sh: 0: No se puede abrir " + esc(args[0]) + ": es un directorio");
-      if (abs !== GAME_FILE) return err("sh: 1: " + esc(args[0]) + ": no es un script ejecutable");
-      return startGame();
+      if (!GAME_FILES[abs]) return err("sh: 1: " + esc(args[0]) + ": no es un script ejecutable");
+      return startGame(GAME_FILES[abs]);
     },
     hostname: () => '<div>' + HOST + '</div>',
     id: () => '<div>uid=1000(faycal) gid=1000(faycal) grupos=1000(faycal),27(whitehat)</div>',
@@ -439,17 +443,57 @@
     if (corners.length && Math.random() < 0.8) return corners[Math.floor(Math.random() * corners.length)];
     return free[Math.floor(Math.random() * free.length)];
   };
-  const MENU = '<div class="line">\n<span class="bright">  3 EN RAYA</span>  <span class="muted">· tú (X) contra la CPU (O)</span>\n\n1. Jugar\n2. Salir\n</div>';
+  /* ---------- 5 en raya / gomoku (versión web de 5_en_raya.c, misma lógica) ---------- */
+  const N5 = 15, DIR5 = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  const in5 = (f, c) => f >= 0 && f < N5 && c >= 0 && c < N5;
+  const count5 = (b, f, c, df, dc, p) => { let k = 0; f += df; c += dc; while (in5(f, c) && b[f * N5 + c] === p) { k++; f += df; c += dc; } return k; };
+  const five5 = (b, f, c) => { const p = b[f * N5 + c]; return DIR5.some(([df, dc]) => 1 + count5(b, f, c, df, dc, p) + count5(b, f, c, -df, -dc, p) >= 5); };
+  const lineValue5 = (run, open) => {
+    if (run >= 5) return 1000000;
+    if (!open) return 0;
+    return { 4: open === 2 ? 100000 : 12000, 3: open === 2 ? 10000 : 1000, 2: open === 2 ? 600 : 80, 1: open === 2 ? 20 : 4 }[run] || 0;
+  };
+  const score5 = (b, f, c, p) => DIR5.reduce((t, [df, dc]) => {
+    const a = count5(b, f, c, df, dc, p), z = count5(b, f, c, -df, -dc, p);
+    const end = (ff, cc) => in5(ff, cc) && b[ff * N5 + cc] === " " ? 1 : 0;
+    return t + lineValue5(1 + a + z, end(f + (a + 1) * df, c + (a + 1) * dc) + end(f - (z + 1) * df, c - (z + 1) * dc));
+  }, 0);
+  const near5 = (b, f, c) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if ((i || j) && in5(f + i, c + j) && b[(f + i) * N5 + c + j] !== " ") return true; return false; };
+  const cpu5 = b => {
+    let best = -1, pick = -1, ties = 0;
+    for (let f = 0; f < N5; f++) for (let c = 0; c < N5; c++) {
+      if (b[f * N5 + c] !== " " || !near5(b, f, c)) continue;
+      const atk = score5(b, f, c, "O"), def = score5(b, f, c, "X");
+      const v = atk >= 1000000 ? 1e7 : Math.floor(atk * 11 / 10) + def;
+      if (v > best) { best = v; pick = f * N5 + c; ties = 1; }
+      else if (v === best && Math.random() * ++ties < 1) pick = f * N5 + c;
+    }
+    return pick >= 0 ? pick : b.indexOf(" ");
+  };
+  const drawBoard5 = b => {
+    const cell = v => v === "X" ? '<span class="ok">X</span>' : v === "O" ? '<span class="warn">O</span>' : " ";
+    const sep = '<span class="muted">    ' + "+---".repeat(N5) + '+</span>';
+    const head = '<span class="muted">    ' + Array.from({ length: N5 }, (_, c) => String(c + 1).padStart(3) + " ").join("") + '</span>';
+    const rows = Array.from({ length: N5 }, (_, f) => '<span class="muted">' + String(f + 1).padStart(3) + ' |</span> ' +
+      Array.from({ length: N5 }, (_, c) => cell(b[f * N5 + c])).join(' <span class="muted">|</span> ') + ' <span class="muted">|</span>');
+    return '<div class="line board5">' + head + "\n" + sep + "\n" + rows.join("\n" + sep + "\n") + "\n" + sep + '</div>';
+  };
+
+  const GAMES = {
+    "3": { title: "3 EN RAYA", sub: "tú (X) contra la CPU (O)", script: "3-en-raya.sh", hint: "2 3" },
+    "5": { title: "5 EN RAYA (gomoku)", sub: "tú (X) contra la CPU (O) · tablero 15x15 · gana quien haga cinco", script: "5-en-raya.sh", hint: "8 8" }
+  };
+  const menuOf = kind => '<div class="line">\n<span class="bright">  ' + GAMES[kind].title + '</span>  <span class="muted">· ' + GAMES[kind].sub + '</span>\n\n1. Jugar\n2. Salir\n</div>';
   const setGamePrompt = text => {
-    if (text) titleBar.textContent = "sh 3-en-raya.sh — " + USER + "@" + HOST; else setPrompt();
+    if (text) titleBar.textContent = "sh " + GAMES[game ? game.kind : "3"].script + " — " + USER + "@" + HOST; else setPrompt();
     document.getElementById("pshell").hidden = !!text;
     const g = document.getElementById("pgame");
     g.hidden = !text; g.textContent = text || "";
   };
-  function startGame() {
-    game = { stage: "menu", board: null, wins: 0, losses: 0, draws: 0 };
+  function startGame(kind) {
+    game = { kind: kind || "3", stage: "menu", board: null, wins: 0, losses: 0, draws: 0 };
     setGamePrompt("Elige una opcion:");
-    return MENU;
+    return menuOf(game.kind);
   }
   const n = (k, one, many) => k + " " + (k === 1 ? one : many);
   function endGame() {
@@ -461,13 +505,14 @@
     const v = raw.trim();
     if (game.stage === "menu") {
       if (v === "1") {
-        game.stage = "play"; game.board = Array(9).fill(" ");
+        game.stage = "play"; game.board = Array(game.kind === "5" ? N5 * N5 : 9).fill(" ");
         setGamePrompt("Tu jugada (fila columna):");
-        return drawBoard(game.board) + '<div class="muted">Escribe fila y columna, por ejemplo: 2 3</div>';
+        return (game.kind === "5" ? drawBoard5 : drawBoard)(game.board) + '<div class="muted">Escribe fila y columna, por ejemplo: ' + GAMES[game.kind].hint + '</div>';
       }
       if (v === "2") return '<div>Hasta la próxima.</div>' + endGame();
-      return err("Introduzca una opcion valida") + MENU;
+      return err("Introduzca una opcion valida") + menuOf(game.kind);
     }
+    if (game.kind === "5") return gomokuMove(v);
     const m = v.match(/^([1-3])\s*[ ,.-]?\s*([1-3])$/);
     if (!m) return err("Jugada no válida: escribe fila y columna del 1 al 3, por ejemplo 2 3");
     const i = (+m[1] - 1) * 3 + (+m[2] - 1);
@@ -486,10 +531,36 @@
       else if (res === "O") { game.losses++; html += '<div class="warn">Gana la CPU. Ya sabes: a la próxima.</div>'; }
       else { game.draws++; html += '<div class="muted">Empate. Como casi siempre en el 3 en raya bien jugado.</div>'; }
       game.stage = "menu"; setGamePrompt("Elige una opcion:");
-      html += MENU;
+      html += menuOf(game.kind);
     }
     return html;
   }
+  function gomokuMove(v) {
+    const m = v.match(/^(\d{1,2})\s*[ ,.-]\s*(\d{1,2})$/) || v.match(/^(\d{1,2})\s+(\d{1,2})$/);
+    if (!m) return err("Jugada no válida: escribe fila y columna del 1 al 15, por ejemplo 8 8");
+    const f = +m[1] - 1, c = +m[2] - 1;
+    if (!in5(f, c)) return err("Fuera del tablero: la fila y la columna van del 1 al 15");
+    const b = game.board;
+    if (b[f * N5 + c] !== " ") return err("Esa casilla ya está ocupada.");
+    b[f * N5 + c] = "X";
+    let res = five5(b, f, c) ? "X" : !b.includes(" ") ? "empate" : null, html = "";
+    if (!res) {
+      const p = cpu5(b), pf = Math.floor(p / N5), pc = p % N5;
+      b[p] = "O";
+      html += '<div class="muted">La CPU juega en ' + (pf + 1) + " " + (pc + 1) + '</div>';
+      res = five5(b, pf, pc) ? "O" : !b.includes(" ") ? "empate" : null;
+    }
+    html += drawBoard5(b);
+    if (res) {
+      if (res === "X") { game.wins++; html += '<div class="ok">¡Has ganado! Cinco en raya.</div>'; }
+      else if (res === "O") { game.losses++; html += '<div class="warn">Gana la CPU. A la próxima.</div>'; }
+      else { game.draws++; html += '<div class="muted">Empate: tablero lleno.</div>'; }
+      game.stage = "menu"; setGamePrompt("Elige una opcion:");
+      html += menuOf(game.kind);
+    }
+    return html;
+  }
+  window.__gomoku = { cpu5, five5, score5, N5 };   // para las pruebas automáticas
 
   /* ---------- Salida ---------- */
   let history = []; let hIdx = 0;
